@@ -322,7 +322,7 @@ scripts/           smoke test, demo recorder
 **Goundla Lasya Priya**, B.Tech Computer Science and Engineering (AI & Cloud Computing), KL University, 2024–2028.
 EcoSort AI is my independent personal project.
 
-GitHub: _add link_ · LinkedIn: _add link_ · Portfolio: _add link_ · Email: _add address_
+GitHub: [lasyapriyagoundla](https://github.com/lasyapriyagoundla) · LinkedIn: [Goundla Lasya Priya](https://www.linkedin.com/in/goundla-lasya-priya-55972531a/)
 
 ## References and acknowledgements
 
