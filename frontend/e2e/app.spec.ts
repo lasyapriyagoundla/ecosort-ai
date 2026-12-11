@@ -30,17 +30,39 @@ test("a photo that is not a sample gets an honest message", async ({ page }) => 
   await expect(page.getByText("sample photos").first()).toBeVisible({ timeout: 60_000 });
 });
 
-test("theme: light, dark and system are saved", async ({ page }) => {
-  await page.goto("./#/");
-  await page.getByTestId("theme-toggle").click();
-  await page.getByTestId("theme-dark").click();
-  await expect(page.locator("html")).toHaveClass(/dark/);
-  await page.reload();
-  await expect(page.locator("html")).toHaveClass(/dark/);
-  await page.getByTestId("theme-toggle").click();
-  await page.getByTestId("theme-light").click();
-  await expect(page.locator("html")).not.toHaveClass(/dark/);
-  expect(await page.evaluate(() => localStorage.getItem("ecosort-theme"))).toBe("light");
+test.describe("theme", () => {
+  test.use({ colorScheme: "dark" }); // the visitor's computer is set to dark
+
+  test("first visit is light even when the computer is set to dark, and there is no System option", async ({ page }) => {
+    await page.goto("./#/");
+    await expect(page.locator("html")).not.toHaveClass(/dark/);
+    expect(await page.evaluate(() => localStorage.getItem("ecosort-theme"))).toBeNull();
+    const toggle = page.getByTestId("theme-toggle");
+    await expect(toggle).toHaveAttribute("aria-label", "Switch to dark theme");
+    await expect(page.locator("body")).not.toContainText("System");
+    await toggle.click();
+    await expect(page.getByRole("menu")).toHaveCount(0); // a plain toggle, not a menu with options
+  });
+
+  test("switching to dark is remembered after a reload, and back to light too", async ({ page }) => {
+    await page.goto("./#/");
+    await page.getByTestId("theme-toggle").click();
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    await expect(page.getByTestId("theme-toggle")).toHaveAttribute("aria-label", "Switch to light theme");
+    await page.reload();
+    await expect(page.locator("html")).toHaveClass(/dark/);
+    await page.getByTestId("theme-toggle").click();
+    await expect(page.locator("html")).not.toHaveClass(/dark/);
+    await page.reload();
+    await expect(page.locator("html")).not.toHaveClass(/dark/);
+    expect(await page.evaluate(() => localStorage.getItem("ecosort-theme"))).toBe("light");
+  });
+
+  test("an old saved value of system counts as light", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("ecosort-theme", "system"));
+    await page.goto("./#/");
+    await expect(page.locator("html")).not.toHaveClass(/dark/);
+  });
 });
 
 test("command palette opens with Ctrl+K and navigates", async ({ page }) => {

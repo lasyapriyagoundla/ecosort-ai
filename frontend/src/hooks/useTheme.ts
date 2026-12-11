@@ -1,32 +1,28 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 
-export type ThemePref = "light" | "dark" | "system";
+export type ThemePref = "light" | "dark";
 const KEY = "ecosort-theme";
 
+/** Light unless the visitor chose Dark. The computer's own colour setting is deliberately ignored; an old "system" value counts as light. */
 const stored = (): ThemePref => {
   try {
-    const v = localStorage.getItem(KEY);
-    return v === "light" || v === "dark" || v === "system" ? v : "system";
+    return localStorage.getItem(KEY) === "dark" ? "dark" : "light";
   } catch {
-    return "system";
+    return "light";
   }
 };
-const systemDark = () => window.matchMedia("(prefers-color-scheme: dark)").matches;
-const apply = (p: ThemePref) => document.documentElement.classList.toggle("dark", p === "dark" || (p === "system" && systemDark()));
+const apply = (p: ThemePref) => {
+  document.documentElement.classList.toggle("dark", p === "dark");
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", p === "dark" ? "#12100e" : "#f7f3ec");
+};
 
-/** Call once before the first render so there is no flash of the wrong theme. */
+/** Call once before the first render (index.html also sets the class earlier, so there is no flash of the wrong theme). */
 export function initTheme() {
   apply(stored());
 }
 
 export function useTheme() {
   const [pref, setPref] = useState<ThemePref>(stored);
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const on = () => apply(pref);
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, [pref]);
   const choose = useCallback((next: ThemePref) => {
     setPref(next);
     apply(next);
@@ -36,5 +32,6 @@ export function useTheme() {
       /* private mode: the choice just is not remembered */
     }
   }, []);
-  return { pref, choose };
+  const toggle = useCallback(() => choose(pref === "dark" ? "light" : "dark"), [choose, pref]);
+  return { pref, choose, toggle };
 }

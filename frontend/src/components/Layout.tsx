@@ -1,13 +1,13 @@
-import { BarChart3, Cpu, History, Home, Info, LayoutGrid, Menu, Monitor, Moon, ClipboardCheck, ScanSearch, Search, Sun, Video, BookOpen, Check, type LucideIcon } from "lucide-react";
+import { BarChart3, Cpu, History, Home, Info, LayoutGrid, Menu, Moon, ClipboardCheck, ScanSearch, Search, Sun, Video, BookOpen, type LucideIcon } from "lucide-react";
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { backend } from "../lib/backend";
-import { useTheme, type ThemePref } from "../hooks/useTheme";
+import { useTheme } from "../hooks/useTheme";
 import { cn } from "../utils";
 import { Badge } from "./ui/badge";
 import { Logo } from "./Logo";
 import { Button } from "./ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "./ui/dropdown";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "./ui/dropdown";
 import { Kbd } from "./ui/extras";
 import { Sheet, SheetClose, SheetContent } from "./ui/sheet";
 import { Tooltip } from "./ui/tooltip";
@@ -25,26 +25,16 @@ export const MORE_NAV: NavItem[] = [
   { to: "/how-it-works", label: "How it works", icon: Info },
 ];
 
-const THEMES: Array<[ThemePref, string, LucideIcon]> = [["light", "Light", Sun], ["dark", "Dark", Moon], ["system", "System", Monitor]];
 export function ThemeMenu() {
-  const { pref, choose } = useTheme();
-  const Icon = THEMES.find(([p]) => p === pref)![2];
+  const { pref, toggle } = useTheme();
+  const dark = pref === "dark";
+  const label = dark ? "Switch to light theme" : "Switch to dark theme";
   return (
-    <DropdownMenu>
-      <Tooltip label="Theme">
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" aria-label="Theme" data-testid="theme-toggle"><Icon className="size-5" aria-hidden /></Button>
-        </DropdownMenuTrigger>
-      </Tooltip>
-      <DropdownMenuContent>
-        <DropdownMenuLabel>Theme</DropdownMenuLabel>
-        {THEMES.map(([p, label, I]) => (
-          <DropdownMenuItem key={p} data-testid={`theme-${p}`} onSelect={() => choose(p)}>
-            <I className="size-4 text-muted" aria-hidden />{label}{pref === p && <Check className="ml-auto size-4 text-accent-text" aria-hidden />}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <Tooltip label={label}>
+      <Button variant="ghost" size="icon" aria-label={label} data-testid="theme-toggle" onClick={toggle}>
+        {dark ? <Sun className="size-5" aria-hidden /> : <Moon className="size-5" aria-hidden />}
+      </Button>
+    </Tooltip>
   );
 }
 

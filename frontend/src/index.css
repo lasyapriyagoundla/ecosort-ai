@@ -40,7 +40,7 @@
   --non-organic: #2563eb;
   --background-class: #9ca3af;
   --neutral-3: #b9ae9f;
-  --logo-hex: #1c1917; --logo-ring: #7a2e6b; --logo-e: #f7f3ec; --logo-leaf: #e0a3d3; --logo-vein: #1c1917;
+  --logo-tile: #1c1917; --logo-e: #f7f3ec; --logo-leaf: #e0a3d3; --logo-bar: #7a2e6b;
   --radius-control: 10px;
   --radius-card: 14px;
   --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.04);
@@ -62,7 +62,7 @@
   --brand-ink: #12100e;
   --ring: #e0a3d3;
   --neutral-3: #6a6058;
-  --logo-hex: #f5efe6; --logo-ring: #7a2e6b; --logo-e: #1c1917; --logo-leaf: #7a2e6b; --logo-vein: #f5efe6;
+  --logo-tile: #f5efe6; --logo-e: #1c1917; --logo-leaf: #7a2e6b; --logo-bar: #e0a3d3;
   --clean-bg: #12361f; --clean-fg: #bbf7d0; --clean-dot: #4ade80;
   --review-bg: #3b2a08; --review-fg: #fde68a; --review-dot: #fbbf24;
   --bad-bg: #431414; --bad-fg: #fecaca; --bad-dot: #f87171;

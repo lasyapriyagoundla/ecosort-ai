@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>EcoSort AI</title>
+<script>
+/* Light by default; Dark only when the visitor chose it. Runs before the page paints, so there is no flash. */
+try { if (localStorage.getItem("ecosort-theme") === "dark") { document.documentElement.classList.add("dark"); } } catch (e) {}
+</script>
 <link rel="preload" href="/node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="./brand/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="./brand/favicon-32.png" type="image/png" sizes="32x32">
@@ -15,7 +19,7 @@
 (function () { var h = location.hash; if (h && h !== "#/" && h !== "#/home" && h !== "#") return;
   ["locked-061.jpg", "locked-061_overlay.jpg"].forEach(function (f) { var l = document.createElement("link"); l.rel = "preload"; l.as = "image"; l.href = "./samples/" + f; l.setAttribute("fetchpriority", "high"); document.head.appendChild(l); }); })();
 </script>
-<meta name="theme-color" content="#1C1917">
+<meta name="theme-color" content="#f7f3ec">
 <meta name="description" content="EcoSort AI finds non-organic waste in photos of organic waste bins with a Mask2Former model, marks every item, and sends doubtful cases to a person.">
 <meta name="color-scheme" content="light dark">
 <meta property="og:type" content="website">

@@ -1,13 +1,12 @@
 import { Link } from "react-router-dom";
 import { cn } from "../utils";
 
-/** Locked logo, design A1. Paths are exactly those of public/brand/ecosort-mark.svg and ecosort-mark-small.svg;
- *  the colours come from CSS variables (--logo-*) so the badge follows the light and dark themes. */
-const HEX = "M42.21 9.50Q50.00 5.00 57.79 9.50L81.18 23.00Q88.97 27.50 88.97 36.50L88.97 63.50Q88.97 72.50 81.18 77.00L57.79 90.50Q50.00 95.00 42.21 90.50L18.82 77.00Q11.03 72.50 11.03 63.50L11.03 36.50Q11.03 27.50 18.82 23.00Z";
-const RING = "M44.80 16.50Q50.00 13.50 55.20 16.50L76.41 28.75Q81.61 31.75 81.61 37.75L81.61 62.25Q81.61 68.25 76.41 71.25L55.20 83.50Q50.00 86.50 44.80 83.50L23.59 71.25Q18.39 68.25 18.39 62.25L18.39 37.75Q18.39 31.75 23.59 28.75Z";
-const E = "M67 31.5H35.5V68.5H67";
-const LEAF = "M33 50C40.26 41.50 54.78 41.08 66 50C54.78 58.92 40.26 58.50 33 50Z";
-const VEIN = "M37 50H62";
+/** Locked logo, design E "Sprout e". Paths are exactly those of public/brand/ecosort-mark.svg (and ecosort-mark-small.svg
+ *  for the simplified badge: no crossbar or nodes); the colours come from CSS variables (--logo-*) so the badge follows the
+ *  light and dark themes (ecosort-mark.svg on light, ecosort-mark-dark.svg on dark). */
+const E = "M27 52H72C72 34 62 24 49 24C34 24 24 36 24 52C24 68 35 78 50 78C58 78 64 75 68 70";
+const LEAF = "M66 72C70 59 80 55 90 57C88 70 78 77 66 72Z";
+const BAR = "M33 52H64";
 
 type Size = "sm" | "md" | "lg";
 const BADGE: Record<Size, number> = { sm: 24, md: 32, lg: 56 };
@@ -15,14 +14,19 @@ const TEXT: Record<Size, string> = { sm: "text-[19px]", md: "text-[25px]", lg: "
 
 export function LogoMark({ size = "sm", className }: { size?: Size; className?: string }) {
   const px = BADGE[size];
-  const small = px < 32; // below 32 px the thin ring and vein disappear, so use the simplified badge
+  const small = px <= 32; // at 32 px and below the thin crossbar and nodes disappear, so use the simplified badge
   return (
     <svg width={px} height={px} viewBox="0 0 100 100" aria-hidden focusable="false" className={cn("shrink-0", className)}>
-      <path d={HEX} style={{ fill: "var(--logo-hex)" }} />
-      {!small && <path d={RING} fill="none" strokeWidth="1.8" style={{ stroke: "var(--logo-ring)" }} />}
-      <path d={E} fill="none" strokeWidth="10" strokeLinejoin="miter" style={{ stroke: "var(--logo-e)" }} />
+      <rect x="4" y="4" width="92" height="92" rx="24" style={{ fill: "var(--logo-tile)" }} />
+      <path d={E} fill="none" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" style={{ stroke: "var(--logo-e)" }} />
       <path d={LEAF} style={{ fill: "var(--logo-leaf)" }} />
-      {!small && <path d={VEIN} strokeWidth="1.8" strokeLinecap="round" style={{ stroke: "var(--logo-vein)" }} />}
+      {!small && (
+        <>
+          <path d={BAR} strokeWidth="3.4" strokeLinecap="round" style={{ stroke: "var(--logo-bar)" }} />
+          <circle cx="64" cy="52" r="3.4" style={{ fill: "var(--logo-leaf)" }} />
+          <circle cx="33" cy="52" r="3.4" style={{ fill: "var(--logo-leaf)" }} />
+        </>
+      )}
     </svg>
   );
 }
