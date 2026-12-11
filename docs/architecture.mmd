@@ -1,0 +1,27 @@
+flowchart LR
+  subgraph Sources
+    CAM["Bin cameras<br/>(photo when the lid closes)"]
+    WEB["Web app<br/>upload, review, dashboard"]
+  end
+  subgraph Server["Docker Compose"]
+    NGINX["nginx<br/>static app + /api proxy"]
+    API["FastAPI<br/>validate, store, queue"]
+    REDIS[("Redis<br/>job queue")]
+    WORKER["GPU worker<br/>Mask2Former Swin-L fold_0<br/>sliding window + flip"]
+    POST["Post-processing<br/>pieces, pick points,<br/>3-way rule (20 / 450 px)"]
+    PG[("PostgreSQL<br/>checks, bins, reviews")]
+    FILES[("File storage<br/>photo, overlay, mask")]
+    PROM["Prometheus<br/>latency, flag rate, drift"]
+  end
+  REVIEW["Reviewer verdicts<br/>-> retraining set"]
+
+  CAM -- "POST /v1/checks" --> API
+  WEB --> NGINX --> API
+  API --> FILES
+  API --> PG
+  API -- enqueue --> REDIS --> WORKER --> POST
+  POST --> FILES
+  POST --> PG
+  PG --> REVIEW
+  API -. /metrics .-> PROM
+  WORKER -. :9100 .-> PROM

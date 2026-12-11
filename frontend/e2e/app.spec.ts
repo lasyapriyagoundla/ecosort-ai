@@ -1,0 +1,144 @@
+import { expect, test } from "@playwright/test";
+import { loadDemo, open } from "./helpers";
+
+test("home shows the real hero result and the honest footer line", async ({ page }) => {
+  await open(page, "/");
+  await expect(page.getByTestId("hero-chip")).toContainText("8 items");
+  await expect(page.locator("footer")).toContainText("Tested on bin photos only. Not yet tested on conveyor photos.");
+});
+
+test("old #check/<id> links still resolve", async ({ page }) => {
+  await page.goto("./#check");
+  await expect(page).toHaveURL(/#\/check$/);
+  await expect(page.getByRole("heading", { name: "Check a bin" })).toBeVisible();
+});
+
+test("check a sample photo, read the result, hover an item", async ({ page }) => {
+  await open(page, "/check");
+  await page.locator("#bin").click();
+  await page.getByRole("option", { name: "Cafeteria / canteen" }).click();
+  await page.getByTestId("sample-btn").first().click();
+  await expect(page.getByTestId("decision-banner")).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId("why-decision")).toContainText("px");
+  await expect(page).toHaveURL(/#\/check\/[0-9a-f]+/);
+});
+
+test("a photo that is not a sample gets an honest message", async ({ page }) => {
+  await open(page, "/check");
+  await page.getByTestId("file-input").setInputFiles({ name: "x.jpg", mimeType: "image/jpeg", buffer: Buffer.from("not a real photo") });
+  await page.getByTestId("analyse-btn").click();
+  await expect(page.getByText("sample photos").first()).toBeVisible({ timeout: 60_000 });
+});
+
+test("theme: light, dark and system are saved", async ({ page }) => {
+  await page.goto("./#/");
+  await page.getByTestId("theme-toggle").click();
+  await page.getByTestId("theme-dark").click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.reload();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.getByTestId("theme-toggle").click();
+  await page.getByTestId("theme-light").click();
+  await expect(page.locator("html")).not.toHaveClass(/dark/);
+  expect(await page.evaluate(() => localStorage.getItem("ecosort-theme"))).toBe("light");
+});
+
+test("command palette opens with Ctrl+K and navigates", async ({ page }) => {
+  await open(page, "/");
+  await page.keyboard.press("Control+k");
+  await page.getByRole("dialog").getByRole("option", { name: /History/ }).click();
+  await expect(page).toHaveURL(/#\/history/);
+});
+
+test("an unknown page shows a 404 with a way home", async ({ page }) => {
+  await open(page, "/nope");
+  await expect(page.getByRole("heading", { name: /not found/i })).toBeVisible();
+});
+
+test.describe("with demo data", () => {
+  test.beforeEach(async ({ page }) => {
+    await open(page, "/");
+    await loadDemo(page);
+  });
+
+  test("dashboard: charts over several days, table fallback, clear demo data", async ({ page }) => {
+    await expect(page.getByText("Demo data is included")).toBeVisible();
+    await expect(page.locator("details summary").first()).toBeVisible();
+    await page.locator("details summary").first().click();
+    await expect(page.locator("details[open] table")).toBeVisible();
+    await page.getByRole("radio", { name: "30 days" }).click();
+    expect(await page.locator("details[open] tbody tr").count(), "demo data is spread over several days").toBeGreaterThan(5);
+    await page.getByRole("radio", { name: "All" }).click();
+    await expect(page.getByTestId("stat-tile")).toHaveCount(5);
+    await page.getByTestId("clear-demo").click();
+    await expect(page.getByTestId("load-demo")).toBeVisible();
+  });
+
+  test("history: filter, search, sort, CSV export, open a row", async ({ page }) => {
+    await page.goto("./#/history");
+    await expect(page.getByTestId("history-row").first()).toBeVisible();
+    await page.locator("#f-result").selectOption("clean");
+    await expect(page.getByTestId("filter-count")).toContainText("of 20");
+    const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId("export-csv").click()]);
+    expect(download.suggestedFilename()).toMatch(/^ecosort-history-.*\.csv$/);
+    await page.locator("#f-result").selectOption("");
+    await page.getByLabel("Search checks").fill("cafeteria");
+    await expect(page.getByTestId("history-row").first()).toContainText("Cafeteria");
+    await page.getByTestId("history-row").first().click();
+    await expect(page.getByTestId("decision-banner")).toBeVisible();
+  });
+
+  test("review: keyboard verdict, live badge, undo, all caught up", async ({ page }) => {
+    await page.goto("./#/review");
+    await expect(page.getByTestId("review-focus")).toBeVisible();
+    const total = Number((await page.getByTestId("review-counter").innerText()).match(/of (\d+)/)![1]);
+    await expect(page.locator("[data-testid=review-count]:visible").first()).toHaveText(String(total));
+    await page.keyboard.press("c");
+    await expect(page.locator("[data-testid=review-count]:visible").first()).toHaveText(String(total - 1));
+    await page.getByRole("button", { name: "Undo" }).click();
+    await expect(page.locator("[data-testid=review-count]:visible").first()).toHaveText(String(total));
+    for (let i = 0; i < total; i++) await page.keyboard.press(i % 2 ? "f" : "c");
+    await expect(page.getByText("All caught up")).toBeVisible();
+    await expect(page.getByTestId("reviewed-today")).toContainText(`${total}`);
+  });
+
+  test("a toast never covers a review action button", async ({ page, isMobile }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("./#/review");
+    await page.getByTestId("review-confirm").click();
+    const toast = page.getByRole("button", { name: "Undo" });
+    await expect(toast).toBeVisible();
+    const t = (await toast.boundingBox())!;
+    for (const id of ["review-confirm", "review-false-alarm", "review-skip"]) {
+      const b = await page.getByTestId(id).boundingBox();
+      if (!b) continue;
+      const overlap = t.x < b.x + b.width && t.x + t.width > b.x && t.y < b.y + b.height && t.y + t.height > b.y;
+      expect(overlap, `toast overlaps ${id}`).toBe(false);
+    }
+    void isMobile;
+  });
+
+  test("cameras: every camera has a result and Simulate adds one", async ({ page }) => {
+    await page.goto("./#/cameras");
+    await expect(page.locator("[data-testid=camera-card] img")).toHaveCount(4, { timeout: 60_000 });
+    await expect(page.getByText("No photo yet")).toHaveCount(0);
+    await page.getByTestId("camera-simulate").first().click();
+    await expect(page.getByTestId("camera-simulate").first()).toBeEnabled({ timeout: 60_000 });
+  });
+
+  test("bins: add, rename and delete my own bin; built-in bins are read-only", async ({ page }) => {
+    await page.goto("./#/bins");
+    await page.getByTestId("add-bin").click();
+    await page.locator("#new-bin-name").fill("Block C test bin");
+    await page.getByRole("button", { name: "Save bin" }).click();
+    await expect(page.getByText("Block C test bin").first()).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Delete / })).toHaveCount(1);
+    await page.getByRole("button", { name: "Rename Block C test bin" }).click();
+    await page.locator("#rename-bin").fill("Block C renamed");
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByText("Block C renamed").first()).toBeVisible();
+    await page.getByRole("button", { name: "Delete Block C renamed" }).click();
+    await page.getByTestId("confirm-delete-bin").click();
+    await expect(page.getByText("Block C renamed")).toHaveCount(0);
+  });
+});

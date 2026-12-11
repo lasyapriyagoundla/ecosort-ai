@@ -1,0 +1,5 @@
+# Real model. torch comes from the CUDA base image (see Dockerfile.gpu).
+# transformers>=5,<6 is installed by the Dockerfile: the fold_0 weights use 5.x parameter names.
+safetensors>=0.4
+timm>=0.9
+huggingface-hub>=0.23

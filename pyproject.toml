@@ -1,0 +1,22 @@
+[project]
+name = "ecosort-ai"
+version = "1.0.0"
+description = "Finds non-organic waste in photos of organic waste bins (Mask2Former Swin-L)"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+pythonpath = ["backend"]
+markers = [
+    "gpu: needs the real checkpoint, the dataset and (ideally) a GPU",
+]
+addopts = "-m 'not gpu'"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+src = ["backend", "ml"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["B008"]  # FastAPI's Depends()/File() defaults

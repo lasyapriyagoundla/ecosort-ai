@@ -1,0 +1,38 @@
+name: Load test
+
+# Manual: Actions tab -> Load test -> Run workflow
+on:
+  workflow_dispatch:
+    inputs:
+      users:
+        description: "Simulated cameras and people"
+        default: "50"
+      minutes:
+        description: "How long to run"
+        default: "3"
+
+jobs:
+  locust:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: WORKER_REPLICAS=2 docker compose up --build -d --wait
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install locust
+      - name: Run Locust
+        run: |
+          mkdir -p loadtest/results
+          locust -f loadtest/locustfile.py --headless --host http://localhost:8000 \
+            -u ${{ inputs.users }} -r 5 -t ${{ inputs.minutes }}m \
+            --csv loadtest/results/run --html loadtest/results/report.html
+      - name: Check the service-level targets
+        run: python loadtest/check_slo.py loadtest/results/run_stats.csv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: loadtest-report
+          path: loadtest/results/
+      - run: docker compose down -v
+        if: always()

@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - run: pip install -r backend/requirements-dev.txt
+      - name: Lint
+        run: ruff check backend ml scripts
+      - name: Unit and API tests
+        run: pytest -q --junitxml=test-results.xml
+      - name: Contamination rule still reproduces
+        run: python ml/tune_contamination_rule.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: test-results
+          path: test-results.xml
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --no-audit --no-fund
+      - name: Type check
+        run: npm run typecheck
+      - name: Browser post-processing matches the Python server (67 masks)
+        run: npm test
+      - name: Build the live site
+        run: npm run build
+
+  docker-e2e:
+    needs: [lint-and-test, web]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and start the stack (demo mode)
+        run: docker compose up --build -d --wait
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy pillow
+      - name: Upload photos through API, queue and worker
+        run: python scripts/smoke_test.py --base http://localhost:8000
+      - name: Web app answers through nginx
+        run: curl -fsS http://localhost:8080/ | grep -q "EcoSort AI" && curl -fsS http://localhost:8080/api/v1/bins
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --tail=200
+      - run: docker compose down -v
+        if: always()

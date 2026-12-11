@@ -1,0 +1,111 @@
+{
+  "active": {
+    "id": "fold_0-v1",
+    "architecture": "Mask2Former + Swin-L (facebook/mask2former-swin-large-ade-semantic), 215.5M parameters",
+    "checkpoint": "mask2former_swinl_fold_0_best.pt (FP16, best epoch 23)",
+    "classes": [
+      "background",
+      "organic",
+      "non_organic"
+    ],
+    "input": "RGB resized to 1152 x 648 (INTER_AREA), 512 x 512 sliding window, stride 320, horizontal-flip averaging",
+    "locked_test": {
+      "photos": 67,
+      "mIoU_3class": 96.41,
+      "IoU_nonorg": 92.75,
+      "IoU_org": 97.42,
+      "pixel_acc": 99.04,
+      "F1_nonorg": 96.24,
+      "img_roc_auc": 97.34,
+      "obj_rec_50": 57.85
+    },
+    "fold_0_validation": {
+      "photos": 76,
+      "mIoU_3class": 96.61,
+      "IoU_nonorg": 94.7
+    },
+    "speed_t4_ms": {
+      "accurate": 1332.0,
+      "standard": 659.5,
+      "fast": 117.1
+    },
+    "peak_gpu_memory_gb": 4.05
+  },
+  "alternatives": [
+    {
+      "id": "5fold-ensemble",
+      "locked_test": {
+        "mIoU_3class": 96.42,
+        "IoU_nonorg": 92.69
+      },
+      "speed_t4_ms": 6659.9,
+      "why_not_active": "Five times slower for +0.01 mIoU and -0.06 non-organic IoU on the locked test."
+    },
+    {
+      "id": "fold_0-fast",
+      "locked_test": {
+        "mIoU_3class": "Not measured yet",
+        "IoU_nonorg": "Not measured yet"
+      },
+      "speed_t4_ms": 117.1,
+      "why_not_active": "Accuracy not measured yet; run ml/benchmark_modes.py."
+    }
+  ],
+  "baseline_segformer_b2_5fold_mean": {
+    "mIoU_3class": 91.97,
+    "IoU_nonorg": 83.81,
+    "note": "Different split from Mask2Former"
+  },
+  "paper_tu_wien_2024": {
+    "mIoU_3class": 96.43,
+    "note": "Single fixed 360/45/45 split"
+  },
+  "contamination_rule": {
+    "old": {
+      "flag_at_px": 20,
+      "locked_test_sensitivity": 97.92,
+      "locked_test_specificity": 61.11
+    },
+    "new": {
+      "clean_below_px": 20,
+      "flag_at_px": 450,
+      "locked_test_sensitivity": 97.92,
+      "locked_test_specificity": 77.78
+    },
+    "how_chosen": "Highest specificity with sensitivity >= 95% on the 383 out-of-fold development photos; locked test used once (5-fold ensemble predictions).",
+    "photos_sent_to_review_locked_test": 3,
+    "locked_test_counts": {
+      "clean_total": 18,
+      "dirty_total": 48,
+      "old": {
+        "clean_flagged": 7,
+        "dirty_caught": 47
+      },
+      "new": {
+        "clean_flagged": 4,
+        "dirty_caught": 47
+      }
+    }
+  },
+  "known_weaknesses": {
+    "small_non_organic_pieces_found_pct": 18.03,
+    "crowded_photos_pieces_found_pct": 52.81,
+    "note": "Locked test, 5-fold ensemble, piece found = IoU >= 0.5. Bin photos only; not tested on conveyor photos."
+  },
+  "on_device": {
+    "id": "fold_0-int8-onnx",
+    "label": "fold_0 INT8 · on device (fast)",
+    "format": "ONNX, INT8, 512 x 512 input, one pass (no sliding window)",
+    "size_mb": 273.6,
+    "locked_test": {
+      "photos": 67,
+      "mIoU_3class": 94.74,
+      "IoU_nonorg": 89.25,
+      "dirty_caught": 45,
+      "dirty_total": 48,
+      "clean_flagged": 4,
+      "clean_total": 18
+    },
+    "note": "Runs in the browser (WebGPU or WebAssembly). The 67 locked-test photos still show the saved accurate results."
+  }
+}

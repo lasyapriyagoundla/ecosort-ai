@@ -1,0 +1,29 @@
+# Real model on an NVIDIA GPU (needs the NVIDIA Container Toolkit).
+#   1. python ml/convert_checkpoint.py --ckpt mask2former_swinl_fold_0_best.pt --out checkpoints/fold_0  (numpy only)
+#   2. docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build
+services:
+  api:
+    environment:
+      MODEL_BACKEND: mask2former
+
+  worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.gpu
+    environment:
+      MODEL_BACKEND: mask2former
+      CHECKPOINT_DIR: /models/fold_0
+      DEVICE: cuda
+      HF_MODEL_REPO: ${HF_MODEL_REPO:-}
+      HF_TOKEN: ${HF_TOKEN:-}
+    volumes:
+      - files:/data
+      - ./checkpoints:/models
+    deploy:
+      replicas: 1
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

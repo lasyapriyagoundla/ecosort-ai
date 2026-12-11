@@ -1,0 +1,85 @@
+{
+  "method": "max OOF specificity with OOF sensitivity >= 95%, steps of 10 px; test used once",
+  "chosen_threshold_px": 450,
+  "review_band_px": [
+    20,
+    449
+  ],
+  "dev_oof_383": {
+    "old_rule": {
+      "threshold_px": 20,
+      "tp": 273,
+      "fn": 3,
+      "tn": 74,
+      "fp": 27,
+      "sensitivity_pct": 98.91,
+      "specificity_pct": 73.27,
+      "precision_pct": 91.0
+    },
+    "new_rule": {
+      "threshold_px": 450,
+      "tp": 263,
+      "fn": 13,
+      "tn": 82,
+      "fp": 19,
+      "sensitivity_pct": 95.29,
+      "specificity_pct": 81.19,
+      "precision_pct": 93.26
+    },
+    "three_way": {
+      "clean": {
+        "has_non_organic": 3,
+        "no_non_organic": 80
+      },
+      "needs_review": {
+        "has_non_organic": 10,
+        "no_non_organic": 8
+      },
+      "contaminated": {
+        "has_non_organic": 263,
+        "no_non_organic": 19
+      }
+    }
+  },
+  "locked_test_67": {
+    "old_rule": {
+      "threshold_px": 20,
+      "tp": 47,
+      "fn": 1,
+      "tn": 11,
+      "fp": 7,
+      "sensitivity_pct": 97.92,
+      "specificity_pct": 61.11,
+      "precision_pct": 87.04
+    },
+    "new_rule": {
+      "threshold_px": 450,
+      "tp": 47,
+      "fn": 1,
+      "tn": 14,
+      "fp": 4,
+      "sensitivity_pct": 97.92,
+      "specificity_pct": 77.78,
+      "precision_pct": 92.16
+    },
+    "three_way": {
+      "clean": {
+        "has_non_organic": 1,
+        "no_non_organic": 12
+      },
+      "needs_review": {
+        "has_non_organic": 0,
+        "no_non_organic": 3
+      },
+      "contaminated": {
+        "has_non_organic": 47,
+        "no_non_organic": 4
+      }
+    }
+  },
+  "caveats": [
+    "Development scores come from 5 different fold models; locked-test scores from the 5-fold ensemble. The service runs fold_0 alone: rerun ml/reproduce_locked_test.py with the checkpoint to confirm.",
+    "The locked test has only 18 clean organic photos, so each one moves specificity by 5.6 points.",
+    "Pixel counts are on the 1152 x 648 model input."
+  ]
+}

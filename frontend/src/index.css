@@ -1,0 +1,131 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Geist";
+  src: url("../node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../node_modules/geist/dist/fonts/geist-mono/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900; font-style: normal; font-display: swap;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens. Data colours (organic / non-organic / background) and status colours are reserved:
+   never use them for interface chrome. Warm editorial theme: the accent is plum (never used for data); primary buttons are ink. */
+:root {
+  --bg: #f7f3ec;               /* cream paper */
+  --surface: #fffdf9;
+  --surface-2: #f1ebe1;
+  --ink: #1c1917;              /* deep charcoal */
+  --muted: #6b6259;
+  --line: #e6ded2;
+  --accent: #7a2e6b;           /* plum: fills, focus rings, active indicators */
+  --accent-hover: #64245a;
+  --accent-text: #7a2e6b;      /* text and links: 7.8:1 on cream */
+  --accent-soft: #f3e8f0;
+  --brand: var(--accent);
+  --brand-ink: #f7f3ec;
+  --brand-soft: var(--accent-soft);
+  --brand-text: var(--accent-text);
+  --ring: #7a2e6b;
+  --clean-bg: #dcfce7; --clean-fg: #14532d; --clean-dot: #16a34a;
+  --review-bg: #fef3c7; --review-fg: #78350f; --review-dot: #d97706;
+  --bad-bg: #fee2e2; --bad-fg: #7f1d1d; --bad-dot: #dc2626;
+  --info-bg: #e0f2fe; --info-fg: #0c4a6e;
+  --ok-bg: #dcfce7; --ok-fg: #14532d;
+  --organic: #22c55e;
+  --non-organic: #2563eb;
+  --background-class: #9ca3af;
+  --neutral-3: #b9ae9f;
+  --logo-hex: #1c1917; --logo-ring: #7a2e6b; --logo-e: #f7f3ec; --logo-leaf: #e0a3d3; --logo-vein: #1c1917;
+  --radius-control: 10px;
+  --radius-card: 14px;
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-md: 0 8px 24px rgb(0 0 0 / 0.06);
+  --shadow-pop: 0 12px 32px rgb(0 0 0 / 0.14);
+  color-scheme: light;
+}
+.dark {
+  --bg: #12100e;               /* warm near-black */
+  --surface: #1c1917;
+  --surface-2: #24201c;
+  --ink: #f5efe6;
+  --muted: #a89f95;
+  --line: #342e29;
+  --accent: #bc62a6;           /* fills */
+  --accent-hover: #c97bb6;
+  --accent-text: #e0a3d3;      /* text and links: 9.4:1 on the page */
+  --accent-soft: #3a2236;
+  --brand-ink: #12100e;
+  --ring: #e0a3d3;
+  --neutral-3: #6a6058;
+  --logo-hex: #f5efe6; --logo-ring: #7a2e6b; --logo-e: #1c1917; --logo-leaf: #7a2e6b; --logo-vein: #f5efe6;
+  --clean-bg: #12361f; --clean-fg: #bbf7d0; --clean-dot: #4ade80;
+  --review-bg: #3b2a08; --review-fg: #fde68a; --review-dot: #fbbf24;
+  --bad-bg: #431414; --bad-fg: #fecaca; --bad-dot: #f87171;
+  --info-bg: #0b2a3d; --info-fg: #bae6fd;
+  --ok-bg: #12361f; --ok-fg: #bbf7d0;
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 8px 24px rgb(0 0 0 / 0.45);
+  --shadow-pop: 0 12px 32px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Geist", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-brand: var(--accent);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--accent-soft);
+  --color-brand-text: var(--accent-text);
+  --color-organic: var(--organic);
+  --color-non-organic: var(--non-organic);
+  --color-class-bg: var(--background-class);
+  --radius-control: var(--radius-control);
+  --radius-card: var(--radius-card);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-card: var(--shadow-xs);
+  --shadow-md: var(--shadow-md);
+  --shadow-pop: var(--shadow-pop);
+}
+
+@layer base {
+  html { background: var(--bg); }
+  body { margin: 0; color: var(--ink); font-family: var(--font-sans); font-size: 15px; line-height: 24px; -webkit-font-smoothing: antialiased; font-feature-settings: "ss01", "cv11"; }
+  h1, h2, h3, .font-display { font-family: var(--font-sans); font-weight: 600; letter-spacing: -0.02em; }
+  .t-h3 { font-size: 1.125rem; line-height: 1.625rem; }
+  .t-display { font-size: clamp(2.25rem, 4vw, 3.5rem); line-height: 1.0714; font-weight: 600; letter-spacing: -0.03em; text-wrap: balance; }
+  @media (max-width: 640px) { .t-display { font-size: 2.25rem; line-height: 2.5rem; } }
+  .tnum { font-family: var(--font-sans); font-variant-numeric: tabular-nums; }
+  h1 { font-size: clamp(1.75rem, 3vw, 2.25rem); line-height: 1.11; }
+  h2 { font-size: 1.5rem; line-height: 2rem; }
+  h3 { font-size: 1.125rem; line-height: 1.625rem; }
+  .eyebrow { font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-text); }
+  small, .t-small { font-size: 13px; line-height: 20px; }
+  code, kbd, .mono { font-family: var(--font-mono); font-feature-settings: "tnum"; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 6px; }
+  main:focus { outline: none; }
+  button, [role="button"], select, input[type="range"], summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes pulse-soft { 50% { opacity: 0.5; } }
+@keyframes overlay-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheet-in { from { transform: translateY(100%); } to { transform: none; } }

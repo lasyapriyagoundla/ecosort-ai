@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoSort AI</title>
+<link rel="preload" href="/node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="./brand/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="./brand/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="./brand/favicon-16.png" type="image/png" sizes="16x16">
+<link rel="apple-touch-icon" href="./brand/apple-touch-icon.png">
+<link rel="manifest" href="./brand/site.webmanifest">
+<script>
+/* The home page's hero photos are the largest thing on screen: start fetching them before the app code runs. */
+(function () { var h = location.hash; if (h && h !== "#/" && h !== "#/home" && h !== "#") return;
+  ["locked-061.jpg", "locked-061_overlay.jpg"].forEach(function (f) { var l = document.createElement("link"); l.rel = "preload"; l.as = "image"; l.href = "./samples/" + f; l.setAttribute("fetchpriority", "high"); document.head.appendChild(l); }); })();
+</script>
+<meta name="theme-color" content="#1C1917">
+<meta name="description" content="EcoSort AI finds non-organic waste in photos of organic waste bins with a Mask2Former model, marks every item, and sends doubtful cases to a person.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="EcoSort AI">
+<meta property="og:title" content="EcoSort AI">
+<meta property="og:description" content="Computer vision that finds plastic in organic waste. Mask2Former Swin-L, 96.41% mIoU on a locked test set.">
+<meta property="og:image" content="%SITE_URL%brand/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="EcoSort AI: a bin photo with eight non-organic items marked in blue. Spot plastic in organic waste before it ruins compost.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="EcoSort AI">
+<meta name="twitter:description" content="Computer vision that finds plastic in organic waste. Mask2Former Swin-L, 96.41% mIoU on a locked test set.">
+<meta name="twitter:image" content="%SITE_URL%brand/og-image.png">
+</head>
+<body>
+<div id="root"></div>
+<script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

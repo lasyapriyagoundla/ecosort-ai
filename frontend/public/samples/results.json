@@ -1,0 +1,404 @@
+{
+ "locked-001": {
+  "decision": "clean",
+  "pieces_total": 0,
+  "non_organic_pct": 0.0,
+  "non_organic_px": 0
+ },
+ "locked-002": {
+  "decision": "contaminated",
+  "pieces_total": 1,
+  "non_organic_pct": 2.336,
+  "non_organic_px": 17437
+ },
+ "locked-003": {
+  "decision": "contaminated",
+  "pieces_total": 1,
+  "non_organic_pct": 2.373,
+  "non_organic_px": 17714
+ },
+ "locked-004": {
+  "decision": "contaminated",
+  "pieces_total": 1,
+  "non_organic_pct": 2.346,
+  "non_organic_px": 17514
+ },
+ "locked-005": {
+  "decision": "contaminated",
+  "pieces_total": 3,
+  "non_organic_pct": 0.441,
+  "non_organic_px": 3290
+ },
+ "locked-006": {
+  "decision": "contaminated",
+  "pieces_total": 3,
+  "non_organic_pct": 0.385,
+  "non_organic_px": 2876
+ },
+ "locked-007": {
+  "decision": "contaminated",
+  "pieces_total": 4,
+  "non_organic_pct": 2.732,
+  "non_organic_px": 20391
+ },
+ "locked-008": {
+  "decision": "contaminated",
+  "pieces_total": 2,
+  "non_organic_pct": 1.077,
+  "non_organic_px": 8039
+ },
+ "locked-009": {
+  "decision": "contaminated",
+  "pieces_total": 2,
+  "non_organic_pct": 1.071,
+  "non_organic_px": 7993
+ },
+ "locked-010": {
+  "decision": "contaminated",
+  "pieces_total": 2,
+  "non_organic_pct": 0.985,
+  "non_organic_px": 7355
+ },
+ "locked-011": {
+  "decision": "contaminated",
+  "pieces_total": 1,
+  "non_organic_pct": 1.132,
+  "non_organic_px": 8450
+ },
+ "locked-012": {
+  "decision": "contaminated",
+  "pieces_total": 1,
+  "non_organic_pct": 1.15,
+  "non_organic_px": 8588
+ },
+ "locked-013": {
+  "decision": "contaminated",
+  "pieces_total": 3,
+  "non_organic_pct": 0.751,
+  "non_organic_px": 5609
+ },
+ "locked-014": {
+  "decision": "contaminated",
+  "pieces_total": 1,
+  "non_organic_pct": 0.247,
+  "non_organic_px": 1844
+ },
+ "locked-015": {
+  "decision": "contaminated",
+  "pieces_total": 3,
+  "non_organic_pct": 0.281,
+  "non_organic_px": 2095
+ },
+ "locked-016": {
+  "decision": "contaminated",
+  "pieces_total": 2,
+  "non_organic_pct": 0.144,
+  "non_organic_px": 1073
+ },
+ "locked-017": {
+  "decision": "contaminated",
+  "pieces_total": 1,
+  "non_organic_pct": 0.167,
+  "non_organic_px": 1244
+ },
+ "locked-018": {
+  "decision": "needs_review",
+  "pieces_total": 1,
+  "non_organic_pct": 0.013,
+  "non_organic_px": 98
+ },
+ "locked-019": {
+  "decision": "needs_review",
+  "pieces_total": 1,
+  "non_organic_pct": 0.023,
+  "non_organic_px": 173
+ },
+ "locked-020": {
+  "decision": "needs_review",
+  "pieces_total": 1,
+  "non_organic_pct": 0.034,
+  "non_organic_px": 253
+ },
+ "locked-021": {
+  "decision": "clean",
+  "pieces_total": 0,
+  "non_organic_pct": 0.0,
+  "non_organic_px": 0
+ },
+ "locked-022": {
+  "decision": "contaminated",
+  "pieces_total": 1,
+  "non_organic_pct": 0.846,
+  "non_organic_px": 6316
+ },
+ "locked-023": {
+  "decision": "contaminated",
+  "pieces_total": 1,
+  "non_organic_pct": 2.069,
+  "non_organic_px": 15448
+ },
+ "locked-024": {
+  "decision": "contaminated",
+  "pieces_total": 4,
+  "non_organic_pct": 3.061,
+  "non_organic_px": 22852
+ },
+ "locked-025": {
+  "decision": "clean",
+  "pieces_total": 0,
+  "non_organic_pct": 0.0,
+  "non_organic_px": 0
+ },
+ "locked-026": {
+  "decision": "clean",
+  "pieces_total": 0,
+  "non_organic_pct": 0.0,
+  "non_organic_px": 0
+ },
+ "locked-027": {
+  "decision": "clean",
+  "pieces_total": 0,
+  "non_organic_pct": 0.0,
+  "non_organic_px": 0
+ },
+ "locked-028": {
+  "decision": "clean",
+  "pieces_total": 0,
+  "non_organic_pct": 0.0,
+  "non_organic_px": 0
+ },
+ "locked-029": {
+  "decision": "clean",
+  "pieces_total": 0,
+  "non_organic_pct": 0.0,
+  "non_organic_px": 0
+ },
+ "locked-030": {
+  "decision": "clean",
+  "pieces_total": 0,
+  "non_organic_pct": 0.0,
+  "non_organic_px": 0
+ },
+ "locked-031": {
+  "decision": "contaminated",
+  "pieces_total": 6,
+  "non_organic_pct": 2.15,
+  "non_organic_px": 16046
+ },
+ "locked-032": {
+  "decision": "contaminated",
+  "pieces_total": 4,
+  "non_organic_pct": 7.548,
+  "non_organic_px": 56347
+ },
+ "locked-033": {
+  "decision": "contaminated",
+  "pieces_total": 1,
+  "non_organic_pct": 20.754,
+  "non_organic_px": 154926
+ },
+ "locked-034": {
+  "decision": "contaminated",
+  "pieces_total": 4,
+  "non_organic_pct": 7.737,
+  "non_organic_px": 57754
+ },
+ "locked-035": {
+  "decision": "contaminated",
+  "pieces_total": 1,
+  "non_organic_pct": 34.296,
+  "non_organic_px": 256017
+ },
+ "locked-036": {
+  "decision": "contaminated",
+  "pieces_total": 2,
+  "non_organic_pct": 37.631,
+  "non_organic_px": 280913
+ },
+ "locked-037": {
+  "decision": "contaminated",
+  "pieces_total": 2,
+  "non_organic_pct": 64.288,
+  "non_organic_px": 479910
+ },
+ "locked-038": {
+  "decision": "contaminated",
+  "pieces_total": 3,
+  "non_organic_pct": 63.208,
+  "non_organic_px": 471843
+ },
+ "locked-039": {
+  "decision": "contaminated",
+  "pieces_total": 6,
+  "non_organic_pct": 3.378,
+  "non_organic_px": 25218
+ },
+ "locked-040": {
+  "decision": "contaminated",
+  "pieces_total": 3,
+  "non_organic_pct": 3.825,
+  "non_organic_px": 28557
+ },
+ "locked-041": {
+  "decision": "contaminated",
+  "pieces_total": 2,
+  "non_organic_pct": 61.151,
+  "non_organic_px": 456493
+ },
+ "locked-042": {
+  "decision": "contaminated",
+  "pieces_total": 3,
+  "non_organic_pct": 9.717,
+  "non_organic_px": 72534
+ },
+ "locked-043": {
+  "decision": "contaminated",
+  "pieces_total": 5,
+  "non_organic_pct": 9.499,
+  "non_organic_px": 70909
+ },
+ "locked-044": {
+  "decision": "contaminated",
+  "pieces_total": 5,
+  "non_organic_pct": 9.443,
+  "non_organic_px": 70491
+ },
+ "locked-045": {
+  "decision": "contaminated",
+  "pieces_total": 5,
+  "non_organic_pct": 9.287,
+  "non_organic_px": 69327
+ },
+ "locked-046": {
+  "decision": "clean",
+  "pieces_total": 0,
+  "non_organic_pct": 0.0,
+  "non_organic_px": 0
+ },
+ "locked-047": {
+  "decision": "clean",
+  "pieces_total": 0,
+  "non_organic_pct": 0.0,
+  "non_organic_px": 0
+ },
+ "locked-048": {
+  "decision": "contaminated",
+  "pieces_total": 2,
+  "non_organic_pct": 0.101,
+  "non_organic_px": 754
+ },
+ "locked-049": {
+  "decision": "contaminated",
+  "pieces_total": 2,
+  "non_organic_pct": 35.717,
+  "non_organic_px": 266623
+ },
+ "locked-050": {
+  "decision": "contaminated",
+  "pieces_total": 3,
+  "non_organic_pct": 2.211,
+  "non_organic_px": 16504
+ },
+ "locked-051": {
+  "decision": "contaminated",
+  "pieces_total": 5,
+  "non_organic_pct": 1.138,
+  "non_organic_px": 8498
+ },
+ "locked-052": {
+  "decision": "contaminated",
+  "pieces_total": 4,
+  "non_organic_pct": 1.399,
+  "non_organic_px": 10440
+ },
+ "locked-053": {
+  "decision": "contaminated",
+  "pieces_total": 3,
+  "non_organic_pct": 1.225,
+  "non_organic_px": 9142
+ },
+ "locked-054": {
+  "decision": "contaminated",
+  "pieces_total": 4,
+  "non_organic_pct": 0.786,
+  "non_organic_px": 5867
+ },
+ "locked-055": {
+  "decision": "contaminated",
+  "pieces_total": 7,
+  "non_organic_pct": 1.073,
+  "non_organic_px": 8011
+ },
+ "locked-056": {
+  "decision": "contaminated",
+  "pieces_total": 2,
+  "non_organic_pct": 24.57,
+  "non_organic_px": 183417
+ },
+ "locked-057": {
+  "decision": "contaminated",
+  "pieces_total": 9,
+  "non_organic_pct": 2.421,
+  "non_organic_px": 18074
+ },
+ "locked-058": {
+  "decision": "contaminated",
+  "pieces_total": 11,
+  "non_organic_pct": 2.464,
+  "non_organic_px": 18393
+ },
+ "locked-059": {
+  "decision": "contaminated",
+  "pieces_total": 9,
+  "non_organic_pct": 1.599,
+  "non_organic_px": 11937
+ },
+ "locked-060": {
+  "decision": "contaminated",
+  "pieces_total": 10,
+  "non_organic_pct": 1.985,
+  "non_organic_px": 14821
+ },
+ "locked-061": {
+  "decision": "contaminated",
+  "pieces_total": 8,
+  "non_organic_pct": 1.721,
+  "non_organic_px": 12844
+ },
+ "locked-062": {
+  "decision": "contaminated",
+  "pieces_total": 8,
+  "non_organic_pct": 1.172,
+  "non_organic_px": 8748
+ },
+ "locked-063": {
+  "decision": "contaminated",
+  "pieces_total": 5,
+  "non_organic_pct": 0.69,
+  "non_organic_px": 5154
+ },
+ "locked-064": {
+  "decision": "contaminated",
+  "pieces_total": 3,
+  "non_organic_pct": 0.416,
+  "non_organic_px": 3109
+ },
+ "locked-065": {
+  "decision": "clean",
+  "pieces_total": 0,
+  "non_organic_pct": 0.0,
+  "non_organic_px": 0
+ },
+ "locked-066": {
+  "decision": "clean",
+  "pieces_total": 0,
+  "non_organic_pct": 0.0,
+  "non_organic_px": 0
+ },
+ "locked-067": {
+  "decision": "clean",
+  "pieces_total": 0,
+  "non_organic_pct": 0.0,
+  "non_organic_px": 0
+ }
+}

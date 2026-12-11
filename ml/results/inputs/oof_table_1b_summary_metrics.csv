@@ -1,0 +1,21 @@
+Evaluation Level,Metric Name,Score / Value
+1. Pixel-Level (Global),Overall Pixel Accuracy,98.84%
+1. Pixel-Level (Global),Mean Class Accuracy (mAcc),98.00%
+1. Pixel-Level (Global),3-Class Mean IoU (mIoU),96.17%
+1. Pixel-Level (Global),Waste-Only Mean IoU (Org + Non-Org),94.78%
+1. Pixel-Level (Global),Frequency-Weighted IoU (fwIoU),97.72%
+1. Pixel-Level (Global),Macro F1 / Dice Score (3-Class),98.03%
+1. Pixel-Level (Global),Multi-Class Cohen's Kappa,97.75%
+1. Pixel-Level (Global),Non-Organic MCC,95.94%
+1. Pixel-Level (Global),Organic -> Non-Organic False Alarm Rate,0.81%
+1. Pixel-Level (Global),Non-Organic -> Organic Miss Rate,2.70%
+2. Image-Level (Contamination),Image-Level ROC-AUC,93.61%
+2. Image-Level (Contamination),Image-Level Classification Accuracy,92.04%
+2. Image-Level (Contamination),Image-Level Balanced Accuracy,86.09%
+2. Image-Level (Contamination),Image-Level Sensitivity (Recall),98.91%
+2. Image-Level (Contamination),Image-Level Specificity,73.27%
+2. Image-Level (Contamination),Image-Level Precision | F1,Prec: 91.00% | F1: 94.79%
+3. Object-Level (Waste Pieces),Object Detection Recall (IoU >= 0.5),62.54%
+3. Object-Level (Waste Pieces),Object Detection Recall (Any Overlap),77.11%
+3. Object-Level (Waste Pieces),Object Detection Precision (IoU >= 0.5),62.98%
+3. Object-Level (Waste Pieces),False-Alarm Pieces per Image,0.83 pieces/img

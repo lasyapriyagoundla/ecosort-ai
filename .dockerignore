@@ -1,0 +1,12 @@
+.git
+**/__pycache__
+**/.pytest_cache
+data
+checkpoints
+docs
+loadtest/results
+*.pt
+*.safetensors
+.env
+frontend/node_modules
+frontend/dist

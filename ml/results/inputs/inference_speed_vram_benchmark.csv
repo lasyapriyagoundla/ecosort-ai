@@ -1,0 +1,5 @@
+Mode,Latency (ms/img),Throughput (FPS),Peak VRAM (GB),Params (M)
+Single Model (512x512 Direct),117.1,8.54,4.05,215.5
+Single Model (1152x648 Sliding Window),659.5,1.52,4.05,215.5
+Single Model (1152x648 SW + H-Flip TTA),1332.0,0.75,4.05,215.5
+5-Fold Ensemble (1152x648 SW + TTA),6659.9,0.15,4.05,1077.3

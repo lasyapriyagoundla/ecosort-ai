@@ -1,0 +1,14 @@
+# API + CPU worker (demo/replay mode). The GPU worker adds requirements-gpu.txt.
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+pydantic>=2.7,<3
+sqlalchemy>=2.0.30,<3
+psycopg[binary]>=3.1,<4
+redis>=5.0,<7
+rq>=1.16,<3
+prometheus-client>=0.20
+numpy>=1.26,<3
+scipy>=1.11
+opencv-python-headless>=4.9
+pillow>=10.3
