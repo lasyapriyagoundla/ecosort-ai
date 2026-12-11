@@ -16,7 +16,13 @@ addopts = "-m 'not gpu'"
 line-length = 120
 target-version = "py310"
 src = ["backend", "ml"]
+extend-exclude = ["ml/kaggle"]  # Kaggle notebook template: filled in by build_notebook.py, not run as a module
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
-ignore = ["B008"]  # FastAPI's Depends()/File() defaults
+ignore = [
+    "B008",    # FastAPI's Depends()/File() defaults
+    "E501",    # long messages and ffmpeg command lines read better unwrapped
+    "SIM105",  # try/except/pass is clearer than contextlib.suppress here
+    "B905",    # zip() inputs are always the same length
+]

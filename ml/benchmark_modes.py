@@ -22,9 +22,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "ml"))
 sys.path.insert(0, str(ROOT / "backend"))
 
-from reproduce_locked_test import run  # noqa: E402
-
 from ecosort.core.decision import ContaminationRule, Decision  # noqa: E402
+from reproduce_locked_test import run  # noqa: E402
 
 
 def rule_rates(per_image: pd.DataFrame) -> dict:
