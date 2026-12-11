@@ -276,4 +276,4 @@ docs/              model card, architecture, failure gallery, demo video
 Dataset: TU Wien Smart Trash Can organic waste dataset (Wolling et al., 2024). Check the dataset's licence before
 publishing the photos in `demo/samples/`. Base model: `facebook/mask2former-swin-large-ade-semantic`.
 
-Built by Goundla Lasya Priya, B.Tech CSE, for the Punarbhoomi waste-segregation project.
+Built by Goundla Lasya Priya, B.Tech CSE
