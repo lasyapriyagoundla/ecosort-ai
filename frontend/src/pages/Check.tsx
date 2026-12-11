@@ -63,7 +63,7 @@ export function CheckPage() {
                 <Alert tone="info" title={demoOnly ? "This live demo can analyse the sample photos" : "This photo could not be analysed"}
                   action={<div className="flex flex-wrap gap-2">
                     {demoOnly && od.status !== "unsupported" && (
-                      <Button size="sm" onClick={() => void downloadOnDeviceModel()} disabled={od.status === "downloading" || od.status === "loading"}>
+                      <Button size="sm" className="h-auto max-w-full whitespace-normal py-2 text-left" onClick={() => void downloadOnDeviceModel()} disabled={od.status === "downloading" || od.status === "loading"}>
                         {od.status === "downloading" ? "Downloading…" : "Download model (one-time, about 274 MB)"}
                       </Button>
                     )}

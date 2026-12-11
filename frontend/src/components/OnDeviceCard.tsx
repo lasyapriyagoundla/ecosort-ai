@@ -27,7 +27,7 @@ export function OnDeviceCard() {
       </p>
       {!ready && (
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <Button variant="secondary" onClick={() => void downloadOnDeviceModel()} disabled={busy} loading={busy}>
+          <Button variant="secondary" className="h-auto min-h-10 max-w-full whitespace-normal py-2 text-left" onClick={() => void downloadOnDeviceModel()} disabled={busy} loading={busy}>
             {!busy && <Download className="size-4" aria-hidden />}
             {s.status === "loading" ? "Starting the model…" : s.status === "downloading" ? "Downloading…" : s.status === "error" ? "Try again" : "Download model (one-time, about 274 MB)"}
           </Button>

@@ -11,9 +11,9 @@ locked-test scores (fold_0: mIoU 96.41%, non-organic IoU 92.75%):
   * horizontal-flip test-time augmentation, averaged with the unflipped pass
 
 Modes (`INFERENCE_MODE`):
-  accurate  sliding window + flip, as reported (1,332 ms per photo on a T4)
-  standard  sliding window, no flip (659.5 ms on a T4), accuracy not measured yet
-  fast      one 512 x 512 pass on the resized photo (117.1 ms on a T4), accuracy not measured yet
+  accurate  sliding window + flip, as reported (about 1.2 s per photo on a T4)
+  standard  sliding window, no flip (about 0.64 s on a T4), 96.24% mIoU
+  fast      one 512 x 512 pass on the resized photo (about 0.13 s on a T4), 94.84% mIoU
 
 `ml/benchmark_modes.py` measures the accuracy of the two faster modes.
 

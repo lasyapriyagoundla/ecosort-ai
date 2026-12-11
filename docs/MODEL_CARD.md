@@ -48,10 +48,15 @@ horizontal-flip average → argmax. Code: `backend/ecosort/inference/mask2former
 
 | Mode | Time per photo (T4) | Locked-test mIoU |
 |---|---|---|
-| accurate (served) | 1,332 ms | 96.41% |
-| standard (no flip) | 659.5 ms | Not measured yet |
-| fast (one 512 × 512 pass) | 117.1 ms (model forward only) | Not measured yet |
-| 5-fold ensemble | 6,659.9 ms | 96.42% |
+| accurate (served) | 1,180 ms | 96.41% (non-organic IoU 92.75%) |
+| standard (no flip) | 642 ms | 96.24% (92.38%) |
+| fast (one 512 × 512 pass) | 126 ms | 94.84% (89.50%) |
+| fast, INT8 ONNX (runs in the browser) | not timed on a T4 | 94.74% (89.25%) |
+| 5-fold ensemble | 6,659.9 ms | 96.42% (92.69%) |
+
+Timings for the first three rows: Kaggle T4, the 67 locked-test photos (developer's benchmark run; the raw file is not
+in the repository). The ensemble time comes from `ml/results/inputs/inference_speed_vram_benchmark.csv`, which
+also holds an earlier run of the single-model modes (1,332 / 659.5 / 117.1 ms).
 
 Peak GPU memory: 4.05 GB.
 
@@ -118,5 +123,5 @@ See `docs/images/failure_gallery.png`.
 python ml/convert_checkpoint.py --ckpt mask2former_swinl_fold_0_best.pt --out checkpoints/fold_0
 python ml/reproduce_locked_test.py --data /path/to/dataset       # expects 96.41% / 92.75% within 0.05
 python ml/tune_contamination_rule.py                             # 450 px, 61.11% -> 77.78%
-python ml/benchmark_modes.py --data /path/to/dataset             # fills the "Not measured yet" cells
+python ml/benchmark_modes.py --data /path/to/dataset             # accuracy and speed of the three modes
 ```

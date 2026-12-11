@@ -142,3 +142,38 @@ test.describe("with demo data", () => {
     await expect(page.getByText("Block C renamed")).toHaveCount(0);
   });
 });
+
+test("no page scrolls sideways at 390 x 844", async ({ page }) => {
+  test.setTimeout(300_000); // loads the 20 demo checks first
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "/");
+  await loadDemo(page); // real content on Review, History, Cameras and Dashboard
+  const routes = ["/", "/check", "/review", "/cameras", "/history", "/dashboard", "/bins", "/model", "/how-it-works", "/missing-page"];
+  const wide: string[] = [];
+  const measure = async (label: string) => {
+    await page.waitForTimeout(500);
+    const { scrollWidth, innerWidth } = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth }));
+    if (scrollWidth > innerWidth) wide.push(`${label}: ${scrollWidth} > ${innerWidth}`);
+  };
+  for (const r of routes) {
+    await page.goto(`./#${r}`);
+    await page.locator("main").waitFor();
+    await measure(r);
+  }
+  await page.goto("./#/history");
+  await page.locator("main ul[class*='md:hidden'] [role=button]").first().click(); // phones show rows as cards, not table rows
+  await page.getByTestId("decision-banner").waitFor();
+  await measure("result page");
+  expect(wide, "pages wider than the viewport").toEqual([]);
+});
+
+test("check page: a photo that needs the model does not widen the page at 390 px", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "/check");
+  await page.setInputFiles("input[type=file]", { name: "flat.png", mimeType: "image/png",
+    buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAIAAAABACAIAAABdtOgoAAAAFklEQVR4nGP8z8DwnwEPYMInOWykAADJ3AIEDQ5JNAAAAABJRU5ErkJggg==", "base64") });
+  await page.getByTestId("analyse-btn").click();
+  await page.getByText("This photo could not be analysed").or(page.getByText("This live demo can analyse the sample photos")).waitFor();
+  const { scrollWidth, innerWidth } = await page.evaluate(() => ({ scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth }));
+  expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
+});

@@ -5,275 +5,330 @@
   </picture>
 </p>
 
-# EcoSort AI
+<h1 align="center">EcoSort AI</h1>
 
-**Finds non-organic (dry) waste in photos of organic (wet) waste bins, marks every item, and sends doubtful cases to a person.**
+<p align="center"><b>An end-to-end computer vision system that detects non-organic contamination in organic waste, segments individual items, estimates removal points, and routes uncertain predictions for human review.</b></p>
 
-Mask2Former Swin-L fine-tuned on the TU Wien Smart Trash Can dataset, in two forms:
+<p align="center">
+  <a href="https://ecosort-ai-lasyapriya.vercel.app/"><b>Live demo</b></a> ·
+  <a href="https://github.com/lasyapriyagoundla/ecosort-ai">GitHub</a> ·
+  <a href="docs/demo/ecosort-demo.mp4">Demo video (45 s)</a> ·
+  <a href="docs/MODEL_CARD.md">Model card</a>
+</p>
 
-* **Live demo (no server):** a React + TypeScript site on Vercel. Everything runs in the visitor's browser,
-  so it costs nothing to host and the photo never leaves the device. **Live link:** `https://<your-site>.vercel.app`
-* **Full stack (Docker):** camera or phone → FastAPI → Redis queue → model worker → PostgreSQL → the same web app,
-  with a shared review queue and dashboard.
+<p align="center">
+  <a href="https://github.com/lasyapriyagoundla/ecosort-ai/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/lasyapriyagoundla/ecosort-ai/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="Python" src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white">
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white">
+  <img alt="React" src="https://img.shields.io/badge/React%2019-TypeScript-3178C6?logo=react&logoColor=white">
+  <img alt="ONNX Runtime Web" src="https://img.shields.io/badge/ONNX%20Runtime-Web-005CED?logo=onnx&logoColor=white">
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white">
+  <img alt="Redis" src="https://img.shields.io/badge/Redis%20%2B%20RQ-DC382D?logo=redis&logoColor=white">
+  <img alt="Docker" src="https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white">
+  <img alt="License MIT" src="https://img.shields.io/badge/License-MIT-green">
+</p>
 
-![EcoSort AI demo](docs/demo/ecosort-demo.gif)
+<p align="center"><img src="docs/demo/ecosort-demo.gif" alt="EcoSort AI demo: check a photo, read the result, review, dashboard" width="860"></p>
 
-[Full demo video (45 s, MP4)](docs/demo/ecosort-demo.mp4), recorded from the browser-only build.
+| **96.41%** mIoU | **92.75%** non-organic IoU | **7 → 4 of 18** clean bins wrongly flagged |
+|:---:|:---:|:---:|
+| Mask2Former Swin-L, locked test of 67 photos | same test | after tuning the decision rule on development data only |
 
-> Tested on bin photos only. Not yet tested on conveyor photos.
+> Personal project, designed and built independently by Goundla Lasya Priya. Tested on bin photos only. **Not yet tested on conveyor photos.**
+> Results are from one dataset and one bin setup. They are not a guarantee for other sites.
 
-## Screenshots
+<details>
+<summary><b>Table of contents</b></summary>
 
-| Home: a real model result on a photo the model never saw | The result: every item boxed, with the reason for the decision |
-|---|---|
-| ![Home](docs/screenshots/final-home-1440-light.png) | ![Result](docs/screenshots/final-result-1440-light.png) |
+1. [What you can try right now](#what-you-can-try-right-now)
+2. [Problem and solution](#problem-and-solution)
+3. [Key features](#key-features)
+4. [Screenshots](#screenshots)
+5. [System architecture](#system-architecture)
+6. [AI/ML methodology](#aiml-methodology) (dataset, model, training, results, failures)
+7. [Contamination decision logic](#contamination-decision-logic)
+8. [Human-in-the-loop workflow](#human-in-the-loop-workflow)
+9. [Frontend, backend, API and database](#frontend-backend-api-and-database)
+10. [Technology stack](#technology-stack)
+11. [Engineering decisions](#engineering-decisions)
+12. [Security and reliability](#security-and-reliability)
+13. [Installation and deployment](#installation-and-deployment)
+14. [Testing and CI/CD](#testing-and-cicd)
+15. [Monitoring and MLOps](#monitoring-and-mlops)
+16. [Limitations](#limitations)
+17. [Roadmap](#roadmap)
+18. [Repository structure](#repository-structure)
+19. [Developer](#developer)
+20. [References and acknowledgements](#references-and-acknowledgements)
 
-| Review queue: one photo at a time, with keyboard shortcuts | Dashboard (dark theme, demo data) |
-|---|---|
-| ![Review](docs/screenshots/final-review-1440-dark.png) | ![Dashboard](docs/screenshots/final-dashboard-1440-dark.png) |
-
-The interface has a warm light theme and a warm dark theme (Light / Dark / System). Every page, in both themes at
-1440 px and 390 px, is in [docs/screenshots/](docs/screenshots/) (`final-*`).
+</details>
 
 ---
 
-## The problem
+## What you can try right now
 
-Composting plants and biogas units reject organic waste that contains plastic, foil and packaging. Today someone
-has to open each bin and look. EcoSort AI looks for them: a fixed camera (or a phone) photographs the open bin and
-the system answers in about 1.3 seconds on a T4 GPU:
+| | What it is | Where |
+|---|---|---|
+| **Public** | Browser demo: React + TypeScript, no server. Pick any of the 67 sample photos, or download the on-device model to analyse your own. | https://ecosort-ai-lasyapriya.vercel.app/ |
+| Local | Full stack in Docker (FastAPI, Redis, worker, PostgreSQL, nginx), replay mode, no GPU | `docker compose up --build` |
+| Local, GPU | Real Mask2Former on new photos | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#c-gpu-inference) |
 
-* **Clean**: no non-organic waste, send to composting.
-* **Contaminated**: "Remove the 3 marked non-organic items", with each item boxed, numbered, measured and given a
-  pick point for a gripper.
+**Only the browser demo is deployed.** The API, queue, database and GPU worker are not hosted publicly; you run them from this repository.
+
+In the browser demo:
+
+* The 67 sample photos show **saved predictions** (the 5-fold ensemble's masks), instantly. The result page labels them `replay`.
+* Any other photo is analysed on your device by an **INT8 ONNX model (273.6 MB, fast mode)** after you press **Download model**. It is stored once in the browser's Cache Storage. Tested manually in normal Chrome: about 29 s on the developer's laptop CPU. It fails in Incognito because private windows cannot store a file that large. Use a normal browser window.
+* Photos never leave your device. Checks, reviews and the dashboard are stored in your browser (IndexedDB).
+
+## Problem and solution
+
+Composting and biogas plants reject organic waste that contains plastic, foil and packaging, and someone has to open the bin and look. EcoSort AI looks at a photo of the open bin and answers:
+
+* **Clean**: no significant non-organic waste. Send to composting.
+* **Contaminated**: "Remove the 3 marked non-organic items", each item boxed, numbered and given an estimated pick point.
 * **Needs review**: a small possible item; a person confirms before anyone acts.
 
-Every flagged photo goes to a review queue. Reviewer verdicts are stored and become new training data.
+A semantic-segmentation model labels every pixel (background, organic, non-organic). Post-processing turns the non-organic pixels into individual pieces and a decision, and flagged photos go to a review queue.
 
-## Results
+## Key features
 
-All numbers come from the training notebook's evaluation files (`ml/results/inputs/`).
+* Mask2Former Swin-L segmentation, fine-tuned on the TU Wien Smart Trash Can dataset.
+* Per-item boxes, areas and estimated pick points; a three-way decision with a stated reason.
+* Review queue with keyboard shortcuts, history with filters and CSV export, per-bin dashboard.
+* Two execution modes from one codebase: in-browser (ONNX Runtime Web) and server (FastAPI, Redis/RQ, PostgreSQL).
+* Python and TypeScript post-processing that agree on all 67 saved masks (187 items), tested.
+* Light and dark themes, WCAG 2.2 AA axe scans of every page.
 
-| Model | Evaluation | mIoU (3 classes) | Non-organic IoU |
-|---|---|---|---|
-| TU Wien paper (Wolling et al., 2024), Mask2Former Swin-L | single fixed split, 45 test photos | 96.43% | not reported |
-| SegFormer-B2 baseline (mine) | 5-fold grouped CV, mean (range) | 91.97% (89.69–94.43) | 83.81% |
-| **Mask2Former Swin-L (mine)** | 5-fold grouped CV, 383 photos, mean (range) | **96.12%** (95.33–96.67) | **92.83%** |
-| **Mask2Former Swin-L, fold_0 (served)** | **locked test, 67 photos never used in training** | **96.41%** | **92.75%** |
-| Mask2Former Swin-L, 5-fold ensemble | locked test, 67 photos | 96.42% | 92.69% |
+## Screenshots
 
-* The SegFormer baseline used a different split, so the +9.0-point non-organic gain is indicative, not exact.
-* Splits are grouped (near-duplicate photos and photos taken within 90 minutes share a group), so no photo
-  in a validation or test fold has a near-twin in training.
-* The service runs fold_0 alone: the 5-model ensemble is 5 times slower for no locked-test gain.
+Taken from the live site (https://ecosort-ai-lasyapriya.vercel.app/) and from the local build with demo data.
 
-### Fewer false alarms: a measured improvement
+| Home: a real model result on a photo the model never saw | Result: every item boxed, with the reason |
+|---|---|
+| ![Home](docs/screenshots/live-home-desktop.png) | ![Result](docs/screenshots/live-result-desktop.png) |
 
-The notebook flagged a photo when 20 or more pixels looked non-organic. On the locked test that wrongly flagged
-**7 of 18 clean bins**. I chose a new threshold using only the 383 development photos (highest specificity while
-sensitivity stays at or above 95%), then measured it once on the locked test:
+| Review queue (demo data) | Dashboard (dark, demo data) |
+|---|---|
+| ![Review](docs/screenshots/final-review-1440-dark.png) | ![Dashboard](docs/screenshots/final-dashboard-1440-dark.png) |
 
-| Locked test (67 photos) | Old rule (20 px) | New rule (450 px) |
-|---|---|---|
-| Contaminated bins flagged (sensitivity) | 47 of 48 (97.92%) | 47 of 48 (97.92%) |
-| Clean bins wrongly flagged | 7 of 18 | **4 of 18** |
-| Specificity | 61.11% | **77.78%** |
-| Photos sent to a reviewer (20–449 px) | – | 3 |
+| Dark theme | Phone (390 px) |
+|---|---|
+| ![Dark](docs/screenshots/live-home-desktop-dark.png) | <img src="docs/screenshots/live-home-mobile.png" alt="Phone view" width="240"> |
 
-![Threshold trade-off on development photos](docs/images/rule_tuning.png)
+All pages in both themes, desktop and phone: [docs/screenshots/](docs/screenshots/).
 
-Reproduce: `python ml/tune_contamination_rule.py` (CI runs it on every push). Caveat: 18 clean photos is a small
-sample, so each one moves specificity by 5.6 points.
-
-### Failure gallery
-
-![Failure gallery](docs/images/failure_gallery.png)
-
-Known weaknesses on the locked test: small items (≤ 500 px) are found only **18.03%** of the time, and in crowded
-photos **52.81%** of items are found. This is why flagged and borderline photos go to a person. Details in the
-[model card](docs/MODEL_CARD.md).
-
-## Architecture
-
-![Architecture](docs/images/architecture.png)
+## System architecture
 
 ```mermaid
 flowchart LR
-  CAM[Bin camera / phone] -->|POST /v1/checks| API[FastAPI]
-  WEB[Web app] --> NGINX[nginx] --> API
-  API --> FILES[(File storage)]
-  API --> PG[(PostgreSQL)]
-  API -->|enqueue| REDIS[(Redis)] --> WORKER[GPU worker<br/>Mask2Former fold_0]
-  WORKER --> POST[Pieces, pick points,<br/>3-way rule] --> PG
-  PG --> REVIEW[Review verdicts -> retraining set]
+  subgraph Browser["Browser demo (Vercel, public)"]
+    UI[React + TypeScript] --> TS[pipeline.ts] --> IDB[(IndexedDB)]
+    UI --> WK[Web Worker<br/>ONNX Runtime Web]
+  end
+  subgraph Stack["Full stack (docker compose, local)"]
+    API[FastAPI] --> PG[(PostgreSQL)]
+    API -->|enqueue| RQ[(Redis / RQ)] --> W[Worker<br/>Mask2Former or replay]
+    W --> PG
+  end
+  CAM[Camera or phone] --> API
+  WEB[Same React app] --> API
 ```
 
-Design choices:
+Browser-only workflow, full-stack sequence, review lifecycle, training workflow and API request lifecycle:
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-* **Queue, not a blocking request.** The model takes 1.3 s; cameras should not wait. Uploads return `202` at once
-  and the GPU worker takes jobs from Redis. Add workers to scale.
-* **One model load per worker.** RQ's `SimpleWorker` keeps the 215M-parameter model in GPU memory between photos.
-* **Same preprocessing as training.** Resize to 1152 × 648 with `INTER_AREA`, 512 × 512 sliding window with
-  stride 320, horizontal-flip averaging: a line-by-line port of the notebook, checked by a reproduction test.
-* **Safe weights.** The 421 MB `.pt` is converted to `safetensors` by a reader that refuses any code in the pickle.
-  The server never unpickles anything.
-* **Demo mode.** `MODEL_BACKEND=replay` serves the model's saved predictions for the 67 locked-test photos, so
-  anyone can run the whole stack on a laptop without a GPU.
-* **One web app, two backends.** The React app talks to the FastAPI server when built with `VITE_API_BASE=/api`
-  (Docker), and runs everything in the browser otherwise (Vercel): post-processing, the contamination rule,
-  storage (IndexedDB), review queue and dashboard. The TypeScript post-processing is tested against the Python
-  server on all 67 masks and gives identical results (187 items, same boxes and pick points).
+## AI/ML methodology
 
-## Quick start
+**Dataset.** TU Wien Smart Trash Can organic-waste dataset: 450 top-down bin photos with pixel masks, resized to 1152 × 648. Locked test: 67 photos, used once. Development: 383 photos in 5 folds. Splits are **grouped**: photos with near-identical content (dHash distance ≤ 10) or taken within 90 minutes share a group, so no evaluation photo has a near-twin in training.
 
-### Live site on Vercel (free, no card)
+**Model.** Mask2Former with a Swin-L backbone (215.5M parameters), starting from `facebook/mask2former-swin-large-ade-semantic`. Three classes: background, organic, non-organic. Inference: 512 × 512 sliding window (stride 320) with horizontal-flip averaging. The service runs one fold (fold_0), because the 5-model ensemble is 5 times slower for no locked-test gain.
 
-1. Push this repository to GitHub.
-2. On vercel.com, sign in with GitHub, choose **Add New → Project**, and import the repository.
-3. Set **Root Directory** to `frontend`. Vercel detects Vite; keep the defaults.
-4. Optional: add the environment variable `VITE_REPO_URL` = your GitHub link, to show a "Source code" link.
-5. Optional: add `VITE_MODEL_URL` to change where the on-device model is downloaded from. It defaults to the public
-   Hugging Face file `https://huggingface.co/lasya29/ecosort-mask2former-fold0-onnx/resolve/main/ecosort_fold0_int8.onnx`
-   (INT8 ONNX, 273.6 MB). The host must allow cross-origin requests (Hugging Face does).
-6. Click **Deploy**. Every push to `main` redeploys automatically.
+**Training.** AdamW, learning rate 1.5e-5 (backbone) and 1.5e-4 (head), FP16, effective batch 8, up to 25 epochs with early stopping, best epoch chosen on the fold's validation photos. The training notebook ran on Kaggle and is not in this repository; its result files are in [ml/results/inputs/](ml/results/inputs/).
 
-`frontend/vercel.json` sends `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`, which lets
-the on-device model use several WebAssembly threads. On a host that cannot set these headers (for example GitHub Pages) it runs
-single-threaded instead of failing.
+**Results** (each number is in a file under `ml/results/`; see [docs/EVALUATION.md](docs/EVALUATION.md)):
 
-Run it locally with `cd frontend && npm install && npm run dev`.
+| Model | Evaluation | mIoU | Non-organic IoU |
+|---|---|---|---|
+| Mask2Former Swin-L | 5-fold grouped CV mean, 383 photos | 96.12% (95.33–96.67) | 92.83% |
+| **fold_0 (served)** | **locked test, 67 photos** | **96.41%** | **92.75%** |
+| 5-fold ensemble | locked test | 96.42% | 92.69% |
 
-### Full stack, demo mode (any laptop, no GPU)
+| fold_0 mode | mIoU | Non-organic IoU | Time per photo (Kaggle T4) |
+|---|---|---|---|
+| accurate (sliding window + flip) | 96.41% | 92.75% | 1.18 s |
+| standard (sliding window) | 96.24% | 92.38% | 0.642 s |
+| fast (one 512 × 512 pass) | 94.84% | 89.50% | 0.126 s |
+| fast, INT8 ONNX (the browser model) | 94.74% | 89.25% | not timed on a T4 |
 
-```bash
-docker compose up --build
-```
+On the 67 locked photos the INT8 browser model caught 45 of 48 dirty bins and wrongly flagged 4 of 18 clean ones. Speed rows come from the developer's Kaggle benchmark run; the raw file is not in the repo.
 
-Open http://localhost:8080 (web app) and http://localhost:8080/api/docs (interactive API docs).
+**A high mIoU does not mean good small-object detection.** mIoU is dominated by the large background and organic regions. Counting items found at IoU ≥ 0.5, fold_0 finds only 57.85% of items on the locked test, **18.03%** of small items (≤ 500 px) and **52.81%** in crowded photos. That is why borderline and flagged photos go to a person.
 
-After changing the default bins, delete data/ecosort.db (local) or run docker compose down -v (Docker).
+**Failure analysis.** Small items are missed, crowded photos lose about half their items, and large plastic containers, trays or bin walls can be read as non-organic (domain shift: one top-down camera). See [docs/images/failure_gallery.png](docs/images/failure_gallery.png) and [docs/EVALUATION.md](docs/EVALUATION.md).
 
-### Real model (NVIDIA GPU)
+![Failure gallery](docs/images/failure_gallery.png)
 
-```bash
-# 1. Convert the notebook checkpoint (numpy only, about 1 second)
-python ml/convert_checkpoint.py --ckpt mask2former_swinl_fold_0_best.pt --out checkpoints/fold_0
+Pieces, boxes and pick points are different steps: segmentation labels pixels; piece extraction groups connected non-organic pixels (≥ 20 px); the box is the piece's extent; the pick point is the pixel deepest inside the piece (an estimate, not a verified robot coordinate); the decision is made on the image's total non-organic pixel count.
 
-# 2. Start the stack with the GPU worker
-docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build
+## Contamination decision logic
 
-# 3. Prove the served model gives the reported score (needs the dataset)
-python ml/reproduce_locked_test.py --data /path/to/TUW_2024-SmartTrashCan_Organic_Waste_Dataset
-```
+| Non-organic pixels (on 1152 × 648) | Decision |
+|---|---|
+| fewer than 20 | **Clean** |
+| 20 to 449 | **Needs review** |
+| 450 or more | **Contaminated** |
 
-The weights use transformers 5.x parameter names, so the GPU image installs `transformers>=5,<6`.
-To deploy without copying files, upload `checkpoints/fold_0` to a Hugging Face model repo and set `HF_MODEL_REPO`.
+The notebook flagged any photo with 20 or more pixels, which wrongly flagged **7 of 18** clean locked-test bins. I chose 450 px using only out-of-fold predictions on the 383 development photos (highest specificity with sensitivity ≥ 95%), then measured it once on the locked test:
 
-## API
-
-| Method | Path | What it does |
+| Locked test (67 photos) | 20 px rule | 450 px rule |
 |---|---|---|
-| `POST` | `/v1/checks` | Upload a photo (`file`, optional `bin_id`, `source=upload\|camera`). Returns `202` and an id. |
-| `GET` | `/v1/checks/{id}` | Status and result: decision, advice, shares, items with boxes and pick points. |
-| `GET` | `/v1/checks/{id}/overlay.png` | Photo with organic in green, non-organic in blue, items boxed. Also `photo.jpg`, `mask.png`. |
-| `GET` | `/v1/checks` | History with filters (`bin_id`, `decision`, `status`) and paging. |
-| `GET` | `/v1/review-queue` | Flagged checks without a verdict. |
+| Contaminated bins flagged | 47 of 48 (97.92%) | 47 of 48 (97.92%) |
+| Clean bins wrongly flagged | 7 of 18 (specificity 61.11%) | **4 of 18 (77.78%)** |
+| Sent to a reviewer | n/a | 3 photos |
+
+18 clean photos is a small sample: each one moves specificity by 5.6 points. Reproduce with `python ml/tune_contamination_rule.py` (CI runs it).
+
+![Threshold trade-off](docs/images/rule_tuning.png)
+
+## Human-in-the-loop workflow
+
+Every flagged photo lands in a review queue. A reviewer marks it `confirmed`, `false_alarm` or `missed`. Verdicts are stored per check; the dashboard shows the reviewer confirm rate and contamination per bin. Using verdicts as new training data is on the roadmap, not built. Lifecycle diagram: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#d-human-in-the-loop-review).
+
+## Frontend, backend, API and database
+
+**Frontend** (`frontend/`): React 19, TypeScript, Vite, Tailwind CSS v4, Radix UI. One `Backend` interface with two implementations: `LocalBackend` (IndexedDB + replay + on-device ONNX) and `ApiBackend` (FastAPI). Inference runs in a Web Worker so the page never freezes.
+
+**Backend** (`backend/ecosort/`): `core/` (preprocess, post-process, rule, pipeline), `inference/` (mask2former, replay, stub), `api/` (FastAPI), `db/` (SQLAlchemy), `jobs.py` + `worker.py` (RQ), `observability.py` (Prometheus).
+
+**API** (interactive docs at `/api/docs` when running the stack):
+
+| Method | Path | Purpose |
+|---|---|---|
+| `POST` | `/v1/checks` | Upload a photo (`file`, optional `bin_id`, `source`). Returns `202` and an id. |
+| `GET` | `/v1/checks/{id}` | Status and result: decision, advice, shares, items with boxes and pick points |
+| `GET` | `/v1/checks/{id}/{asset}` | `overlay.png`, `photo.jpg` or `mask.png` |
+| `GET` | `/v1/checks` | History with filters and paging |
+| `GET` | `/v1/review-queue` | Flagged checks without a verdict |
 | `POST` | `/v1/checks/{id}/review` | `{"verdict": "confirmed" \| "false_alarm" \| "missed"}` |
-| `GET` | `/v1/stats` | Totals, per-bin contamination rate, reviewer confirm rate, median latency. |
-| `GET` | `/v1/model` | Served model, rule and reported scores. |
-| `GET` | `/healthz`, `/readyz`, `/metrics` | Liveness, readiness (database and Redis), Prometheus metrics. |
+| `GET`/`POST`/`PATCH`/`DELETE` | `/v1/bins` | List, add, rename, delete your own bins (built-in bins are read-only) |
+| `GET` | `/v1/stats`, `/v1/model` | Dashboard numbers; served model, rule and scores |
+| `GET` | `/healthz`, `/readyz`, `/metrics` | Liveness, readiness (database and Redis), Prometheus |
 
 ```bash
 curl -F file=@bin.jpg -F bin_id=cafeteria http://localhost:8000/v1/checks
 ```
 
-Part of a real result (locked-test photo 006, demo mode):
+**Database** (PostgreSQL in Docker, SQLite for tests and local runs; SQLAlchemy 2): `bins` (17 built-in bin types plus your own), `checks` (status, decision, counts, timings, full result JSON) and `reviews` (one verdict per check). Tables are created with `create_all`; there are no migrations yet.
 
-```json
-{
-  "decision": "contaminated",
-  "advice": "Remove the 3 marked non-organic items before this bin goes to composting.",
-  "shares_pct": {"background": 77.315, "organic": 22.3, "non_organic": 0.385},
-  "non_organic_px": 2876,
-  "pieces": [
-    {"id": 1, "area_px": 2168, "share_of_photo_pct": 0.29, "bbox": [391, 464, 76, 52], "pick_point": [442, 485]},
-    {"id": 2, "area_px": 656, "share_of_photo_pct": 0.088, "bbox": [340, 434, 23, 39], "pick_point": [350, 445]},
-    {"id": 3, "area_px": 52, "share_of_photo_pct": 0.007, "bbox": [414, 434, 7, 11], "pick_point": [417, 441]}
-  ],
-  "rule": {"version": "rule-v2-oof-tuned", "clean_below_px": 20, "flag_at_px": 450}
-}
-```
+## Technology stack
 
-Set `API_KEY` to require an `X-API-Key` header on every write.
-
-## Engineering
-
-| Area | What is in the repo |
+| Area | Tools |
 |---|---|
-| Web tests | `vitest`: the browser's post-processing must match the Python server exactly on all 67 saved masks; `tsc` type check; production build. |
-| End-to-end and accessibility | `npm run e2e` (Playwright): check a photo, review with the keyboard, history filters and CSV export, cameras, bins, themes, plus an axe scan (WCAG 2.2 AA) of every page in both themes at desktop and phone width. It fails on any serious or critical issue. |
-| Tests | `pytest`: rule boundaries, piece finding, pick points, EXIF rotation, bad uploads, the notebook's sliding-window layout, metrics, the locked-test rule counts, the converter (exact copy, refuses code in a pickle), and the API end to end (upload → result → review → stats, API key, size limit). |
-| Reproduction | `ml/reproduce_locked_test.py` and `pytest -m gpu`: the served model must score 96.41% ± 0.05 on the locked test. |
-| CI | GitHub Actions on every push: ruff, pytest, rule re-tuning, then `docker compose up` and a smoke test that sends photos through API, queue and worker and checks the result matches the saved model output. |
-| Load test | Locust (`loadtest/`): cameras uploading every 5–15 s plus people browsing. Manual workflow with pass/fail targets: p95 < 500 ms for API calls, p95 < 5 s photo-to-result, < 1% errors. |
-| Monitoring | Prometheus metrics: request latency, inference time per mode, decisions per bin, reviewer verdicts, and the image-level score distribution as a drift signal (`docker-compose.monitoring.yml`). |
-| Security | Non-root containers, upload size and type checks, decompression-bomb guard, optional API key, pickle-free weights. |
+| ML | Mask2Former Swin-L (Hugging Face transformers 5.x, PyTorch), safetensors, ONNX / ONNX Runtime Web (INT8) |
+| Frontend | React 19, TypeScript, Vite, Tailwind v4, Radix UI, Recharts, cmdk, IndexedDB, Web Workers |
+| Backend | Python, FastAPI, SQLAlchemy, PostgreSQL, Redis, RQ, Pydantic, Prometheus client |
+| Delivery | Docker, Docker Compose, GitHub Actions, Vercel, Locust |
+| Quality | pytest, ruff, Vitest, Playwright, axe-core |
+
+## Engineering decisions
+
+Thirteen decisions, each with the problem, the choice, the implementation, the benefit and the remaining limit: [docs/ENGINEERING_DECISIONS.md](docs/ENGINEERING_DECISIONS.md). In short:
+
+* **Browser and server from one app**, so a free public demo exists without a GPU bill.
+* **Queue instead of a blocking request**; the worker keeps the model loaded between photos.
+* **Pickle-free weights**: the 421 MB `.pt` is converted to safetensors by a reader that refuses code.
+* **Replay mode** so anyone can run the whole stack on a laptop; CI uses it.
+* **Same post-processing in Python and TypeScript**, locked together by a 67-mask parity test.
+* **Grouped CV and a locked test**, and a decision threshold tuned on development data only.
+
+## Security and reliability
+
+* Uploads: 15 MB limit (`MAX_UPLOAD_MB`), JPEG/PNG/WebP decoded and validated before queuing, minimum size, decompression-bomb guard.
+* Optional `API_KEY`: when set, every write endpoint requires an `X-API-Key` header (constant-time compare). There are no user accounts.
+* Containers run as a non-root user; no secrets in the repository (`.env.example` only).
+* Weights are loaded from safetensors; the server never unpickles anything.
+* Readiness checks the database and Redis; request ids and JSON logs on every request.
+* Browser: the model download is explicit, can be retried, is checked for completeness before it is cached, and failures (network, storage, memory) show a message instead of crashing the page.
+
+## Installation and deployment
+
+Full commands for every path are in **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**. The short version:
 
 ```bash
-pip install -r backend/requirements-dev.txt
-pytest                                   # unit + API tests
-locust -f loadtest/locustfile.py --host http://localhost:8000
-python scripts/record_demo.py --base http://localhost:5173 --channel msedge   # re-record the demo (mp4 and gif need no system ffmpeg)
+# Browser demo, local
+cd frontend && npm install && npm run dev
+
+# Full stack, replay mode (no GPU): http://localhost:8080
+docker compose up --build
+
+# Real model on an NVIDIA GPU
+python ml/convert_checkpoint.py --ckpt mask2former_swinl_fold_0_best.pt --out checkpoints/fold_0
+docker compose -f docker-compose.yml -f docker-compose.gpu.yml up --build
 ```
 
-Web app checks, from `frontend/`:
+**Vercel**: import the repository, set Root Directory to `frontend`. Optional variables: `VITE_SITE_URL` (so link previews show the social image: set it to your site address), `VITE_MODEL_URL`, `VITE_REPO_URL`. `frontend/vercel.json` sends the cross-origin isolation headers that let the model use several WebAssembly threads; without them it runs single-threaded.
 
-```bash
-npm run typecheck && npm test && npm run build
-npx playwright install chromium          # once
-npm run e2e                              # or: E2E_CHANNEL=msedge npm run e2e to use an installed Edge or Chrome
-```
+## Testing and CI/CD
 
-Social cards need an absolute image URL: build with `VITE_SITE_URL=https://<your-site>/ npm run build`.
-For the live site, set the Vercel environment variable VITE_SITE_URL to your site address so link previews show the social image.
+| Layer | What |
+|---|---|
+| `pytest` (42 tests) | rule boundaries, pieces and pick points, EXIF rotation, bad uploads, sliding-window layout, metrics, the locked-test rule counts, the checkpoint converter, the API end to end (upload → result → review → stats, API key, size limit) |
+| `vitest` (72 tests) | the browser's post-processing equals the Python server on all 67 saved masks |
+| Playwright (17 tests) | check a photo, keyboard review, history and CSV, cameras, bins, themes, 404, plus axe WCAG 2.2 AA scans of every page in both themes at desktop and phone width |
+| GPU reproduction | `pytest -m gpu` and `ml/reproduce_locked_test.py` must reproduce 96.41% ± 0.05 (needs the dataset and a GPU) |
+| CI (GitHub Actions) | ruff, pytest, rule re-tuning, typecheck, vitest, build, then `docker compose up` and a smoke test through API, queue and worker. Playwright and the GPU test are not in CI. |
+| Load test | Locust scenario with pass/fail latency targets (manual workflow) |
+
+## Monitoring and MLOps
+
+Prometheus metrics: request latency, inference time per mode, decisions per bin, reviewer verdicts, queue depth and the image-level non-organic score distribution as a drift signal (`docker-compose.monitoring.yml`). There is no hosted dashboard, model registry or automated retraining; `backend/ecosort/model_registry.json` is a plain file with the served model and its scores.
 
 ## Limitations
 
-* Trained and tested on 450 photos from one bin setup (TU Wien). New bins, cameras or lighting need new photos and
-  fine-tuning; the review queue collects them.
-* Not yet tested on conveyor-belt photos.
-* Small and crowded items are often missed (see the gallery).
-* Non-16:9 photos are stretched to the training shape; the result says so.
-* Speed and accuracy of the faster modes (`standard`, `fast`) are not measured yet: run `ml/benchmark_modes.py`.
+* One bin setup and 450 photos; accuracy elsewhere is unknown.
+* Not tested on conveyor-belt photos.
+* Small items are often missed, and crowded photos lose about half their items.
+* 18 clean photos in the locked test make specificity a coarse number.
+* Pick points are estimates, not verified robot-control coordinates.
+* The public demo shows saved predictions for the 67 samples; other photos use the smaller fast-mode INT8 model. A WebAssembly run takes seconds per photo, and the 274 MB download needs a normal (non-private) browser window.
+* Non-16:9 photos are stretched to the training shape (the result says so).
+* No user accounts, migrations or shared storage; the full stack is a single-machine reference setup.
 
 ## Roadmap
 
-0. In progress: run the model in the browser (ONNX Runtime Web) after `ml/kaggle/ecosort_onnx_feasibility.ipynb`
-   confirms the exported model reproduces the locked-test score; a CLIP check that refuses non-bin photos;
-   MLflow model registry; Grafana; logins for reviewers; Alembic migrations.
-1. Measure `standard` and `fast` modes and FP16/ONNX on the locked test (`ml/benchmark_modes.py`).
-2. Re-check the 450 px rule on fold_0's own predictions (`ml/reproduce_locked_test.py` writes them).
-3. Rerun SegFormer-B2 on the same split file for an exact comparison.
-4. Separate touching items so each gets its own pick point for the robot arm.
-5. A 2–4 week pilot on campus bins, reporting how many flags reviewers confirm.
-6. Alembic migrations and S3/MinIO storage for multi-machine deployments.
+1. Measure the INT8 model's speed on the target devices; consider a smaller export.
+2. Re-check the 450 px threshold on fold_0's own predictions and on new site photos.
+3. Separate touching items so each gets its own pick point.
+4. Retrain from reviewer verdicts.
+5. Accounts for reviewers, Alembic migrations, object storage.
+6. A small pilot on real bins, reporting how many flags reviewers confirm.
 
-## Repository layout
+## Repository structure
 
 ```
-backend/ecosort/   core (preprocess, post-process, rule, pipeline), inference (mask2former, replay, stub),
-                   api (FastAPI), db (SQLAlchemy), jobs + worker (RQ), observability
+backend/ecosort/   core, inference (mask2former, replay, stub), api, db, jobs + worker, observability
 backend/tests/     unit, API, converter and GPU reproduction tests
-frontend/          React + TypeScript web app (Vite): Vercel build runs in the browser, Docker build uses the API
-ml/                checkpoint converter, rule tuning, locked-test reproduction, speed benchmark, result CSVs
-demo/samples/      67 locked-test photos with the model's saved predictions (demo mode)
+frontend/          React + TypeScript app (browser build for Vercel, API build for Docker); e2e/ holds Playwright tests
+ml/                checkpoint converter, rule tuning, locked-test reproduction, mode benchmark, result CSVs
+demo/samples/      67 locked-test photos with the model's saved predictions
+docs/              ARCHITECTURE, ENGINEERING_DECISIONS, EVALUATION, DEPLOYMENT, MODEL_CARD, screenshots, demo video
 loadtest/          Locust scenario and pass/fail targets
-docs/              model card, architecture, failure gallery, demo video
+scripts/           smoke test, demo recorder
 ```
 
-## Credits
+## Developer
 
-Dataset: TU Wien Smart Trash Can organic waste dataset (Wolling et al., 2024). Check the dataset's licence before
-publishing the photos in `demo/samples/`. Base model: `facebook/mask2former-swin-large-ade-semantic`.
+**Goundla Lasya Priya**, B.Tech Computer Science and Engineering (AI & Cloud Computing), KL University, 2024–2028.
+EcoSort AI is my independent personal project.
 
-Built by Goundla Lasya Priya, B.Tech CSE
+GitHub: _add link_ · LinkedIn: _add link_ · Portfolio: _add link_ · Email: _add address_
+
+## References and acknowledgements
+
+* Dataset: TU Wien Smart Trash Can organic-waste dataset (Wolling et al., 2024). Check the dataset's licence before redistributing the photos in `demo/samples/`.
+* Base model: [`facebook/mask2former-swin-large-ade-semantic`](https://huggingface.co/facebook/mask2former-swin-large-ade-semantic); Cheng et al., "Masked-attention Mask Transformer for Universal Image Segmentation", CVPR 2022.
+* Liu et al., "Swin Transformer", ICCV 2021.
+* On-device model: [`lasya29/ecosort-mask2former-fold0-onnx`](https://huggingface.co/lasya29/ecosort-mask2former-fold0-onnx) on Hugging Face.
+
+Licensed under the [MIT License](LICENSE).

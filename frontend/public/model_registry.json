@@ -25,11 +25,12 @@
       "IoU_nonorg": 94.7
     },
     "speed_t4_ms": {
-      "accurate": 1332.0,
-      "standard": 659.5,
-      "fast": 117.1
+      "accurate": 1180.0,
+      "standard": 642.0,
+      "fast": 126.0
     },
-    "peak_gpu_memory_gb": 4.05
+    "peak_gpu_memory_gb": 4.05,
+    "speed_note": "Kaggle T4, the 67 locked-test photos (developer's benchmark run). An earlier benchmark in ml/results/inputs/inference_speed_vram_benchmark.csv gave 1332 / 659.5 / 117.1 ms."
   },
   "alternatives": [
     {
@@ -42,13 +43,22 @@
       "why_not_active": "Five times slower for +0.01 mIoU and -0.06 non-organic IoU on the locked test."
     },
     {
+      "id": "fold_0-standard",
+      "locked_test": {
+        "mIoU_3class": 96.24,
+        "IoU_nonorg": 92.38
+      },
+      "speed_t4_ms": 642.0,
+      "why_not_active": "Sliding window without flip averaging: 0.17 mIoU lower and about 1.8x faster than accurate."
+    },
+    {
       "id": "fold_0-fast",
       "locked_test": {
-        "mIoU_3class": "Not measured yet",
-        "IoU_nonorg": "Not measured yet"
+        "mIoU_3class": 94.84,
+        "IoU_nonorg": 89.5
       },
-      "speed_t4_ms": 117.1,
-      "why_not_active": "Accuracy not measured yet; run ml/benchmark_modes.py."
+      "speed_t4_ms": 126.0,
+      "why_not_active": "One 512 x 512 pass: about 9x faster, 1.57 mIoU lower. This is the mode the on-device INT8 model uses."
     }
   ],
   "baseline_segformer_b2_5fold_mean": {
