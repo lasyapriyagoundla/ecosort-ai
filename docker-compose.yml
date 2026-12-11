@@ -59,6 +59,12 @@ services:
       db: {condition: service_healthy}
       redis: {condition: service_healthy}
       api: {condition: service_healthy}  # the API creates the tables
+    healthcheck:  # the image's check calls the API port; the worker serves only its metrics port
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9100/ > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+      start_period: 20s
     deploy:
       replicas: ${WORKER_REPLICAS:-1}
 
