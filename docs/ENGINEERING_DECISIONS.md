@@ -83,7 +83,7 @@ limited. Every item points at code you can open.
   and inflates scores.
 * **Choice.** Group by perceptual hash distance (dHash <= 10) and by time (photos within 90 minutes), then split by group.
 * **Implementation.** Recorded in `ml/results/inputs/split_manifest.csv` (columns `group_id`, `split`, `fold`) and
-  `run_config.json`. The split was produced in the training notebook, which is not in this repo.
+  `run_config.json`. The split was produced in the training notebook (`ml/mask2former-swin-l-segmentation.ipynb`).
 * **Benefit.** Honest validation scores.
 * **Limitation.** One bin setup, so "different group" still means "same camera and bin".
 

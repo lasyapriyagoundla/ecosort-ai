@@ -16,7 +16,7 @@ addopts = "-m 'not gpu'"
 line-length = 120
 target-version = "py310"
 src = ["backend", "ml"]
-extend-exclude = ["ml/kaggle"]  # Kaggle notebook template: filled in by build_notebook.py, not run as a module
+extend-exclude = ["ml/kaggle", "ml/*.ipynb", "ml/train_mask2former_swinl_kaggle.py", "ml/train_segformer_b2_kaggle.py"]  # Kaggle notebooks/exports (not run as modules); ml/kaggle is a template filled in by build_notebook.py
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]

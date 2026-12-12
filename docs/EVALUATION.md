@@ -48,6 +48,18 @@ Sources: `test_ensemble_table_1b_summary_metrics.csv` (20 px row), `ml/results/r
 out-of-fold predictions of the 383 development photos (sensitivity 95.29%, specificity 81.19% there) and the locked-test
 numbers were measured once afterwards, on the 5-fold ensemble's masks, which are the saved replay masks.
 
+### First experiment: SegFormer-B2
+
+Before Mask2Former I trained SegFormer-B2 ([notebook](../ml/segformer-b2-baseline.ipynb), [code](../ml/train_segformer_b2_kaggle.py)).
+
+| Model | Test used | mIoU | Non-organic IoU | Items found (IoU ≥ 0.5) |
+|---|---|---|---|---|
+| SegFormer-B2 (first experiment) | 5-fold CV, all 450 photos | 91.98% | 83.65% | 43.21% |
+| Mask2Former Swin-L (chosen) | 5-fold CV, 383 development photos | 96.17% | 92.96% | 62.54% |
+| Mask2Former Swin-L (chosen) | locked test, 67 photos | **96.41%** | **92.75%** | 57.85% |
+
+The CV rows are pooled out-of-fold scores. They are the closest like-for-like pair but not a controlled comparison: SegFormer's folds covered all 450 photos with a simpler grouping (16 × 9 thumbnail similarity) and had no locked test, while Mask2Former used time + dHash groups on 383 photos and kept 67 photos locked away. SegFormer-B2 is much smaller (about 27M parameters vs 215M), but in cross-validation it found fewer individual non-organic items (43% vs 63%) and made about twice as many false-alarm pieces per photo (1.58 vs 0.83), so I moved to Mask2Former. SegFormer numbers are from the notebook's own output cells; Mask2Former CV numbers are in `ml/results/inputs/oof_table_1b_summary_metrics.csv`.
+
 ## Why high mIoU does not mean good small-object detection
 
 mIoU averages intersection-over-union per class over all pixels. Background and organic waste cover almost all pixels, so
@@ -89,4 +101,4 @@ See `docs/images/failure_gallery.png` and the table in `docs/MODEL_CARD.md`. Mai
 * Pick points are estimates for a gripper, never checked against a real robot.
 * The browser demo's 67 sample results are saved predictions, so they show accuracy on those photos, not live inference. Photos
   outside the set run the smaller fast-mode INT8 model.
-* The training notebook is not in this repository; the training procedure is documented from its result files.
+* Training code is in [ml/](../ml/): the Mask2Former notebook (with outputs) and a plain-Python export, plus the SegFormer-B2 notebook and export. They ran on Kaggle (T4) with the dataset attached and are not part of the app or CI.

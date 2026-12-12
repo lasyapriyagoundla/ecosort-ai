@@ -34,9 +34,6 @@
 |:---:|:---:|:---:|
 | Mask2Former Swin-L, locked test of 67 photos | same test | after tuning the decision rule on development data only |
 
-> Personal project, designed and built independently by Goundla Lasya Priya. Tested on bin photos only. **Not yet tested on conveyor photos.**
-> Results are from one dataset and one bin setup. They are not a guarantee for other sites.
-
 <details>
 <summary><b>Table of contents</b></summary>
 
@@ -144,7 +141,17 @@ Browser-only workflow, full-stack sequence, review lifecycle, training workflow 
 
 **Model.** Mask2Former with a Swin-L backbone (215.5M parameters), starting from `facebook/mask2former-swin-large-ade-semantic`. Three classes: background, organic, non-organic. Inference: 512 × 512 sliding window (stride 320) with horizontal-flip averaging. The service runs one fold (fold_0), because the 5-model ensemble is 5 times slower for no locked-test gain.
 
-**Training.** AdamW, learning rate 1.5e-5 (backbone) and 1.5e-4 (head), FP16, effective batch 8, up to 25 epochs with early stopping, best epoch chosen on the fold's validation photos. The training notebook ran on Kaggle and is not in this repository; its result files are in [ml/results/inputs/](ml/results/inputs/).
+**First experiment: SegFormer-B2.** Before Mask2Former I trained SegFormer-B2 ([notebook](ml/segformer-b2-baseline.ipynb), [code](ml/train_segformer_b2_kaggle.py)).
+
+| Model | Test used | mIoU | Non-organic IoU | Items found (IoU ≥ 0.5) |
+|---|---|---|---|---|
+| SegFormer-B2 (first experiment) | 5-fold CV, all 450 photos | 91.98% | 83.65% | 43.21% |
+| Mask2Former Swin-L (chosen) | 5-fold CV, 383 development photos | 96.17% | 92.96% | 62.54% |
+| Mask2Former Swin-L (chosen) | locked test, 67 photos | **96.41%** | **92.75%** | 57.85% |
+
+The CV rows are pooled out-of-fold scores. They are the closest like-for-like pair but not a controlled comparison: SegFormer's folds covered all 450 photos with a simpler grouping (16 × 9 thumbnail similarity) and had no locked test, while Mask2Former used time + dHash groups on 383 photos and kept 67 photos locked away. SegFormer-B2 is much smaller (about 27M parameters vs 215M), but in cross-validation it found fewer individual non-organic items (43% vs 63%) and made about twice as many false-alarm pieces per photo (1.58 vs 0.83), so I moved to Mask2Former.
+
+**Training.** AdamW, learning rate 1.5e-5 (backbone) and 1.5e-4 (head), weight decay 0.05, 2 warm-up epochs then cosine decay (floor 5%), FP16, effective batch 8 (2 × gradient accumulation 4). Fold 0 trained for up to 25 epochs (early-stopping patience 8); folds 1–4 for up to 16 epochs (patience 5), shortened to fit Kaggle time limits. The best epoch is chosen on each fold's validation photos. Augmentation: random scale, 512 × 512 random crops (for a contaminated photo the crop is redrawn up to 3 times until it contains at least 20 non-organic pixels), horizontal and vertical flips, 90° rotations, small affine rotation/shear, colour jitter. Full training code: [ml/train_mask2former_swinl_kaggle.py](ml/train_mask2former_swinl_kaggle.py) (notebook with outputs: [ml/mask2former-swin-l-segmentation.ipynb](ml/mask2former-swin-l-segmentation.ipynb), Kaggle T4); result files: [ml/results/inputs/](ml/results/inputs/).
 
 **Results** (each number is in a file under `ml/results/`; see [docs/EVALUATION.md](docs/EVALUATION.md)):
 
@@ -235,6 +242,7 @@ curl -F file=@bin.jpg -F bin_id=cafeteria http://localhost:8000/v1/checks
 
 Thirteen decisions, each with the problem, the choice, the implementation, the benefit and the remaining limit: [docs/ENGINEERING_DECISIONS.md](docs/ENGINEERING_DECISIONS.md). In short:
 
+* **Compared SegFormer-B2 and Mask2Former Swin-L**; chose Mask2Former because it found more items and made fewer false alarms in cross-validation, accepting a bigger, slower model.
 * **Browser and server from one app**, so a free public demo exists without a GPU bill.
 * **Queue instead of a blocking request**; the worker keeps the model loaded between photos.
 * **Pickle-free weights**: the 421 MB `.pt` is converted to safetensors by a reader that refuses code.
@@ -286,6 +294,8 @@ Prometheus metrics: request latency, inference time per mode, decisions per bin,
 
 ## Limitations
 
+> Personal project by Goundla Lasya Priya. All results come from one dataset and one bin setup and are not a guarantee for other sites or conveyor belts.
+
 * One bin setup and 450 photos; accuracy elsewhere is unknown.
 * Not tested on conveyor-belt photos.
 * Small items are often missed, and crowded photos lose about half their items.
@@ -311,6 +321,10 @@ backend/ecosort/   core, inference (mask2former, replay, stub), api, db, jobs + 
 backend/tests/     unit, API, converter and GPU reproduction tests
 frontend/          React + TypeScript app (browser build for Vercel, API build for Docker); e2e/ holds Playwright tests
 ml/                checkpoint converter, rule tuning, locked-test reproduction, mode benchmark, result CSVs
+ml/mask2former-swin-l-segmentation.ipynb   Kaggle training code, Mask2Former Swin-L (with outputs)
+ml/train_mask2former_swinl_kaggle.py       the same code as plain Python, readable on GitHub
+ml/segformer-b2-baseline.ipynb             first experiment, SegFormer-B2 (with outputs)
+ml/train_segformer_b2_kaggle.py            the same code as plain Python
 demo/samples/      67 locked-test photos with the model's saved predictions
 docs/              ARCHITECTURE, ENGINEERING_DECISIONS, EVALUATION, DEPLOYMENT, MODEL_CARD, screenshots, demo video
 loadtest/          Locust scenario and pass/fail targets

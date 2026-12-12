@@ -120,8 +120,8 @@ flowchart LR
   ONNX --> BR[Browser]
 ```
 
-Training ran in a Kaggle notebook; the notebook itself is not in this repository, only its result files
-(`ml/results/inputs/`).
+Training ran in Kaggle notebooks (T4). The code is in `ml/mask2former-swin-l-segmentation.ipynb` (with outputs) and the plain-Python
+export `ml/train_mask2former_swinl_kaggle.py`; the result files are in `ml/results/inputs/`.
 
 ## F. API request lifecycle
 

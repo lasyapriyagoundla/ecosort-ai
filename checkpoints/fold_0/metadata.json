@@ -21,7 +21,7 @@
   },
   "model_id": "facebook/mask2former-swin-large-ade-semantic",
   "training_config": {
-    "PROJECT_NAME": "Punarbhoomi_TUWien_Mask2Former_SwinL",
+    "PROJECT_NAME": "EcoSort_TUWien_Mask2Former_SwinL",
     "MODEL_ID": "facebook/mask2former-swin-large-ade-semantic",
     "SEED": 42,
     "QUICK_SANITY_CHECK": false,
